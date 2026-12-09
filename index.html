@@ -334,7 +334,6 @@
       overflow-wrap: anywhere;
     }
 
-    <section id="page-history" class="app-page">
     .lookup-open-button {
       width: 100%;
       padding: 15px;
@@ -348,8 +347,7 @@
     }
 
     .lookup-section { margin-top: 8px; }
-</section>
-    
+
     .lookup-result-heading {
       display: flex;
       align-items: center;
@@ -766,8 +764,9 @@
     @media (max-width: 380px) {
       .amount-modal-card { padding: 18px; }
     }
-    
-.connection-card {
+
+
+    .connection-card {
   margin: 0 0 12px;
   padding: 9px 12px;
   border: 1px solid #e3e9f2;
@@ -830,7 +829,6 @@
   }
 }
 
-    <section id="page-entry" class="app-page active">
 .form-heading-row {
   display: flex;
   align-items: center;
@@ -842,8 +840,7 @@
 .form-heading-row .section-title {
   margin: 0;
 }
-</section>
-    
+
 .form-reset-icon {
   width: 36px;
   height: 36px;
@@ -859,6 +856,45 @@
   font-size: 23px;
   line-height: 1;
 }
+
+
+    /* 하단 메뉴 및 화면 분리 */
+    body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    .app-page { display: block; }
+    .app-page[hidden] { display: none !important; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid #e7ebf1; background: rgba(255,255,255,.97);
+      box-shadow: 0 -4px 18px rgba(25,42,70,.07);
+      backdrop-filter: blur(12px);
+    }
+    .bottom-nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      min-height: 54px; border: 0; border-radius: 10px; background: transparent;
+      color: #7b8493; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .bottom-nav-item.active { color: #2864dc; background: #eef4ff; }
+    .bottom-nav-icon { font-size: 22px; line-height: 1.1; }
+    .dashboard-card {
+      margin: 0 0 13px; padding: 17px; border: 1px solid #edf0f4;
+      border-radius: 15px; background: #fff; box-shadow: 0 3px 12px rgba(25,42,70,.045);
+    }
+    .dashboard-card-heading { margin-bottom: 14px; color: #263449; font-size: 16px; font-weight: 800; }
+    .dashboard-month-field { margin-bottom: 13px; }
+    .dashboard-month-field input { width: 100%; }
+    .dashboard-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .dashboard-metric { min-width: 0; padding: 12px; border-radius: 11px; background: #f7f8fa; }
+    .dashboard-metric > div:last-child { margin-top: 7px; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+    .dashboard-net { grid-column: 1 / -1; }
+    .support-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .support-value { margin-top: 7px; color: #263449; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+    .category-expense-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf0f4; font-size: 14px; }
+    .category-expense-row:last-child { border-bottom: 0; }
+    .category-expense-name { min-width: 0; overflow-wrap: anywhere; color: #465267; }
+    .category-expense-amount { flex: 0 0 auto; color: #dc4242; font-weight: 800; }
+    @media (max-width: 380px) { .dashboard-card { padding: 14px; } .support-value { font-size: 15px; } }
   </style>
 </head>
 
@@ -882,8 +918,98 @@
     >연결하기</button>
   </div>
 </section>
+  <section class="app-page" id="page-input">
+  <div class="form-heading-row">
+    <div class="section-title" id="formTitle">거래 입력</div>
+    <button type="button" class="form-reset-icon" onclick="resetEntryForm()" aria-label="거래 입력 초기화" title="초기화">↻</button>
+  </div>
+
+  <div class="form-card">
+
+    <div class="editing-label" id="editingLabel">
+      기존 거래를 수정하고 있습니다.
+    </div>
+
+    <div class="type-buttons">
+      <button
+        type="button"
+        class="type-button active income-type"
+        id="incomeButton"
+        onclick="changeType('income')">
+        수입
+      </button>
+
+      <button
+        type="button"
+        class="type-button"
+        id="expenseButton"
+        onclick="changeType('expense')">
+        지출
+      </button>
+    </div>
+
+    <form id="transactionForm" onsubmit="submitTransaction(event)">
+
+      <div class="field">
+        <label for="date">거래 날짜</label>
+        <input type="date" id="date" required>
+      </div>
+
+      <div class="field">
+        <label for="category">거래 항목</label>
+        <select id="category" required>
+          <option value="">항목을 선택해 주세요.</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="description">적요</label>
+        <input
+          type="text"
+          id="description"
+          placeholder="거래 내용을 입력해 주세요."
+          maxlength="200"
+          required>
+      </div>
+
+      <div class="field">
+        <label for="amount">금액 (원)</label>
+        <div class="amount-entry-row">
+          <input
+            type="text"
+            id="amount"
+            placeholder="금액을 선택해 주세요."
+            autocomplete="off"
+            readonly
+            onclick="openAmountModal()"
+            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAmountModal(); }">
+        </div>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <button type="submit" class="save-button" id="saveButton">
+        거래 저장
+      </button>
+
+      <button
+        type="button"
+        class="cancel-button"
+        id="cancelButton"
+        style="display:none"
+        onclick="cancelEdit()">
+        수정 취소
+      </button>
+
+    </form>
+  </div>
 
 
+  </section>
+
+
+  <section class="app-page" id="page-dashboard" hidden>
+    <div class="section-title">회계 현황</div>
   <div class="summary">
     <div class="label">현재 잔액</div>
     <div class="balance" id="balance">불러오는 중...</div>
@@ -905,6 +1031,78 @@
       </div>
     </div>
   </div>
+    <section class="dashboard-card">
+      <div class="dashboard-card-heading">월별 회계 현황</div>
+      <div class="field dashboard-month-field">
+        <label for="dashboardMonth">조회 월</label>
+        <input type="month" id="dashboardMonth">
+      </div>
+      <div class="dashboard-metrics">
+        <div class="dashboard-metric"><div class="label">월 수입</div><div class="income" id="dashboardIncome">0원</div></div>
+        <div class="dashboard-metric"><div class="label">월 지출</div><div class="expense" id="dashboardExpense">0원</div></div>
+        <div class="dashboard-metric dashboard-net"><div class="label">월 순수입</div><div id="dashboardNet">0원</div></div>
+      </div>
+    </section>
+    <section class="dashboard-card">
+      <div class="dashboard-card-heading">재정지원금 현황</div>
+      <div class="support-metrics">
+        <div><div class="label">누적 재정지원금</div><div class="support-value" id="receivedSupport">0원</div></div>
+        <div><div class="label">누적 지원금 비율</div><div class="support-value" id="supportRatio">0%</div></div>
+      </div>
+    </section>
+    <section class="dashboard-card">
+      <div class="dashboard-card-heading">월별 카테고리 지출</div>
+      <div id="categoryExpenseList"><div class="status">거래 내역을 불러오면 표시됩니다.</div></div>
+    </section>
+  </section>
+
+  <section class="app-page" id="page-history" hidden>
+  <button type="button" class="lookup-open-button" onclick="openLookupModal()">
+    조회
+  </button>
+
+  <div class="lookup-section" id="lookupSection">
+  <div class="lookup-result-heading" id="lookupResultHeading" style="display:none">
+    <div class="section-title" id="lookupResultTitle">조회 결과</div>
+    <button type="button" class="lookup-reset-button" onclick="resetLookup()">조회 조건 초기화</button>
+  </div>
+
+  <div class="monthly-summary" id="monthlySummary">
+    <div class="monthly-summary-title" id="monthlySummaryTitle">월별 요약</div>
+    <div class="monthly-summary-grid">
+      <div class="monthly-summary-item">
+        <div class="label">조회 수입</div>
+        <div class="value income" id="monthlyIncome">0원</div>
+      </div>
+      <div class="monthly-summary-item">
+        <div class="label">조회 지출</div>
+        <div class="value expense" id="monthlyExpense">0원</div>
+      </div>
+      <div class="monthly-summary-item">
+        <div class="label">거래 건수</div>
+        <div class="value" id="monthlyCount">0건</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">거래 내역</div>
+
+  <div id="transactions">
+    <div class="status">거래 내역을 불러오는 중입니다.</div>
+  </div>
+
+  <button
+    type="button"
+    class="refresh-button"
+    onclick="loadTransactions().catch(showError)">
+    거래 내역 새로고침
+  </button>
+  </div>
+  </section>
+
+
+
+
 
   <div class="form-heading-row">
     <div class="section-title" id="formTitle">거래 입력</div>
@@ -1099,6 +1297,19 @@
       </div>
     </div>
   </div>
+
+
+  <nav class="bottom-nav" aria-label="주요 메뉴">
+    <button type="button" class="bottom-nav-item active" data-page="input" onclick="showPage('input')">
+      <span class="bottom-nav-icon">＋</span><span>거래 입력</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="bottom-nav-icon">▥</span><span>회계 현황</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-page="history" onclick="showPage('history')">
+      <span class="bottom-nav-icon">☷</span><span>거래 내역</span>
+    </button>
+  </nav>
 
 </div>
 
@@ -1713,6 +1924,7 @@ function setConnectionStatus(message, connected = false) {
     }, 0);
     const remainingSupport = 7000000 - receivedSupport;
     document.getElementById('remainingSupport').textContent = formatMoney(remainingSupport);
+    updateDashboard(ledgerRows);
 
     let visibleRows = ledgerRows;
 
@@ -1831,6 +2043,7 @@ function setConnectionStatus(message, connected = false) {
   }
 
   function editTransaction(item) {
+    showPage('input');
     editingRowNumber = item.rowNumber;
 
     currentType = Number(item.income) > 0 ? 'income' : 'expense';
@@ -1963,6 +2176,71 @@ function setConnectionStatus(message, connected = false) {
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeLookupModal();
+  });
+
+
+
+  // 하단 메뉴 화면 전환
+  function showPage(page) {
+    const pages = { input: 'page-input', dashboard: 'page-dashboard', history: 'page-history' };
+    Object.entries(pages).forEach(([key, id]) => {
+      const element = document.getElementById(id);
+      if (element) element.hidden = key !== page;
+    });
+    document.querySelectorAll('.bottom-nav-item').forEach(button => {
+      button.classList.toggle('active', button.dataset.page === page);
+    });
+    if (page === 'dashboard') updateDashboard(allTransactionsData);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  // 선택한 월의 수입·지출·순수입과 카테고리별 지출을 계산합니다.
+  function updateDashboard(data) {
+    const monthInput = document.getElementById('dashboardMonth');
+    if (!monthInput) return;
+    if (!monthInput.value) {
+      const now = new Date();
+      monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    }
+    const selected = monthInput.value;
+    const rows = (data || []).filter(item => item.rowNumber !== 4);
+    const monthRows = rows.filter(item => String(item.date || '').slice(0, 7) === selected);
+    const income = monthRows.reduce((sum, item) => sum + (Number(item.income) || 0), 0);
+    const expense = monthRows.reduce((sum, item) => sum + (Number(item.expense) || 0), 0);
+    document.getElementById('dashboardIncome').textContent = formatMoney(income);
+    document.getElementById('dashboardExpense').textContent = formatMoney(expense);
+    document.getElementById('dashboardNet').textContent = formatMoney(income - expense);
+
+    const received = rows.reduce((sum, item) => item.category === '재정지원금'
+      ? sum + (Number(item.income) || 0) : sum, 0);
+    document.getElementById('receivedSupport').textContent = formatMoney(received);
+    document.getElementById('supportRatio').textContent = (received / 7000000 * 100).toFixed(1) + '%';
+
+    const categoryTotals = {};
+    monthRows.forEach(item => {
+      const amount = Number(item.expense) || 0;
+      if (amount > 0) {
+        const category = item.category || '미분류';
+        categoryTotals[category] = (categoryTotals[category] || 0) + amount;
+      }
+    });
+    const list = document.getElementById('categoryExpenseList');
+    const sorted = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+    if (!sorted.length) {
+      list.innerHTML = '<div class="status">선택한 월의 지출 내역이 없습니다.</div>';
+    } else {
+      list.innerHTML = sorted.map(([category, amount]) =>
+        '<div class="category-expense-row"><span class="category-expense-name"></span><span class="category-expense-amount"></span></div>'
+      ).join('');
+      [...list.children].forEach((row, index) => {
+        row.querySelector('.category-expense-name').textContent = sorted[index][0];
+        row.querySelector('.category-expense-amount').textContent = formatMoney(sorted[index][1]);
+      });
+    }
+  }
+
+  document.getElementById('dashboardMonth')?.addEventListener('change', () => {
+    updateDashboard(allTransactionsData);
   });
 
     setToday();
