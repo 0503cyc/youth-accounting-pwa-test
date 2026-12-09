@@ -1501,8 +1501,24 @@
   let amountUnitStartPlace = null;
   let amountUnitModeActive = false;
 
+  function formatCommaNumber(value) {
+    const digits = String(value ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    if (!digits) return '';
+    return Number(digits).toLocaleString('ko-KR');
+  }
+
+  function parseRawNumber(value) {
+    return String(value ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  }
+
+  function setAmountFieldValue(rawOrFormatted) {
+    const amountInput = document.getElementById('amount');
+    if (!amountInput) return;
+    amountInput.value = formatCommaNumber(rawOrFormatted);
+  }
+
   function openAmountModal() {
-    const currentAmount = String(document.getElementById('amount').value || '').replace(/\D/g, '');
+    const currentAmount = parseRawNumber(document.getElementById('amount').value);
     document.getElementById('amountModalInput').value = currentAmount;
     amountEntryPlace = null;
     amountUnitHistory = [];
@@ -1523,7 +1539,7 @@
 
   function sanitizeAmountModalInput() {
     const input = document.getElementById('amountModalInput');
-    const cleaned = input.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    const cleaned = parseRawNumber(input.value);
     if (input.value !== cleaned) input.value = cleaned;
     amountEntryPlace = null;
     amountUnitHistory = [];
@@ -1536,17 +1552,23 @@
     const input = document.getElementById('amountModalInput');
     const display = document.getElementById('amountInputDisplay');
     if (!input || !display) return;
-    const value = String(input.value || '').replace(/[^0-9]/g, '');
+    const value = parseRawNumber(input.value);
     if (!value) {
       display.textContent = '0';
       return;
     }
+    const formatted = Number(value).toLocaleString('ko-KR');
     const activeIndex = amountEntryPlace === null
       ? -1
       : value.length - 1 - Math.round(Math.log10(amountEntryPlace));
-    display.innerHTML = Array.from(value).map((digit, index) =>
-      index === activeIndex ? '<span class="active-digit">' + digit + '</span>' : digit
-    ).join('');
+
+    let digitCursor = 0;
+    display.innerHTML = Array.from(formatted).map(ch => {
+      if (!/\d/.test(ch)) return ch;
+      const isActive = digitCursor === activeIndex;
+      digitCursor += 1;
+      return isActive ? '<span class="active-digit">' + ch + '</span>' : ch;
+    }).join('');
   }
 
   function updateAmountEntryPosition() {
@@ -1562,7 +1584,7 @@
 
   function addAmountUnit(unit) {
     const input = document.getElementById('amountModalInput');
-    const raw = String(input.value || '').replace(/\D/g, '');
+    const raw = parseRawNumber(input.value);
     const current = Number(raw) || 0;
     const next = amountEntryPlace === null ? (raw ? current * unit : unit) : current + unit;
     if (!Number.isSafeInteger(next)) {
@@ -1598,7 +1620,7 @@
     }
     if (!/^\d$/.test(event.key) || amountEntryPlace === null) return;
     event.preventDefault();
-    const currentRaw = String(input.value || '').replace(/\D/g, '');
+    const currentRaw = parseRawNumber(input.value);
     const current = Number(currentRaw) || 0;
     const enteredPlace = amountEntryPlace;
     const next = current + Number(event.key) * enteredPlace;
@@ -1624,13 +1646,13 @@
   }
 
   function confirmAmountModal() {
-    const raw = String(document.getElementById('amountModalInput').value || '').replace(/\D/g, '');
+    const raw = parseRawNumber(document.getElementById('amountModalInput').value);
     const amount = Number(raw);
     if (!raw || !Number.isSafeInteger(amount) || amount <= 0) {
       showMessage('1원 이상의 금액을 입력해 주세요.', 'error');
       return;
     }
-    document.getElementById('amount').value = String(amount);
+    setAmountFieldValue(amount);
     closeAmountModal();
     hideMessage();
   }
@@ -1961,8 +1983,7 @@
     document.getElementById('description').value =
       item.description || '';
 
-    document.getElementById('amount').value =
-      item.income > 0 ? item.income : item.expense;
+    setAmountFieldValue(item.income > 0 ? item.income : item.expense);
 
     document.getElementById('formTitle').textContent = '거래 수정';
     document.getElementById('editingLabel').style.display = 'block';
@@ -1997,12 +2018,13 @@
   async function submitTransaction(event) {
     event.preventDefault();
     const saveButton = document.getElementById('saveButton');
+    const rawAmount = parseRawNumber(document.getElementById('amount').value);
     const data = {
       type: currentType,
       date: document.getElementById('date').value,
       category: document.getElementById('category').value,
       description: document.getElementById('description').value.trim(),
-      amount: document.getElementById('amount').value
+      amount: rawAmount
     };
     if (!data.date || !data.category || !data.description || !data.amount) {
       showMessage('모든 항목을 입력해 주세요.', 'error');
