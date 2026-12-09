@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2864dc">
+  <meta name="theme-color" content="#081D4A">
   <meta name="description" content="청년부 수입과 지출을 기록하고 조회하는 회계 앱">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -448,7 +448,6 @@
       font-weight: bold;
     }
 
-
     /* 모바일 화면 사용성 개선: 기존 기능과 데이터 처리 코드는 변경하지 않습니다. */
     body {
       padding: 16px;
@@ -791,98 +790,96 @@
       .amount-modal-card { padding: 18px; }
     }
 
-
     .connection-card {
-  margin: 0 0 12px;
-  padding: 9px 12px;
-  border: 1px solid #e3e9f2;
-  border-radius: 10px;
-  background: #fff;
-}
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      border: 1px solid #e3e9f2;
+      border-radius: 10px;
+      background: #fff;
+    }
 
-.connection-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
+    .connection-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-.connection-status-wrap {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
+    .connection-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
 
-.connection-status {
-  color: #68758a;
-  font-size: 12px;
-  font-weight: 700;
-}
+    .connection-status {
+      color: #68758a;
+      font-size: 12px;
+      font-weight: 700;
+    }
 
-.connection-indicator {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  border-radius: 50%;
-  background: #e0a02b;
-}
+    .connection-indicator {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-radius: 50%;
+      background: #e0a02b;
+    }
 
-.connection-indicator.connected {
-  background: #20a464;
-}
+    .connection-indicator.connected {
+      background: #20a464;
+    }
 
-.connect-button {
-  flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 7px;
-  background: #eef4ff;
-  color: #2864dc;
-  font-size: 12px;
-  font-weight: 800;
-}
+    .connect-button {
+      flex: 0 0 auto;
+      min-height: 30px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 7px;
+      background: #eef4ff;
+      color: #2864dc;
+      font-size: 12px;
+      font-weight: 800;
+    }
 
-.connect-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
+    .connect-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
 
-@media (max-width: 380px) {
-  .connection-card {
-    padding: 8px 10px;
-  }
-}
+    @media (max-width: 380px) {
+      .connection-card {
+        padding: 8px 10px;
+      }
+    }
 
-.form-heading-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 25px 0 12px;
-}
+    .form-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 25px 0 12px;
+    }
 
-.form-heading-row .section-title {
-  margin: 0;
-}
+    .form-heading-row .section-title {
+      margin: 0;
+    }
 
-.form-reset-icon {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid #e0e5ed;
-  border-radius: 50%;
-  background: #fff;
-  color: #657184;
-  font-size: 23px;
-  line-height: 1;
-}
-
+    .form-reset-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid #e0e5ed;
+      border-radius: 50%;
+      background: #fff;
+      color: #657184;
+      font-size: 23px;
+      line-height: 1;
+    }
 
     /* 하단 메뉴 및 화면 분리 */
     body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
@@ -1225,6 +1222,7 @@
   const APPS_SCRIPT_API_URL = `https://script.googleapis.com/v1/scripts/${APPS_SCRIPT_DEPLOYMENT_ID}:run`;
   const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
+  // 보안상 액세스 토큰은 localStorage/sessionStorage에 저장하지 않고 메모리에만 보관합니다.
   let googleAccessToken = null;
   let googleTokenExpiresAt = 0;
   let googleTokenClient = null;
@@ -1278,8 +1276,8 @@
 
           setConnectionStatus(
             wasSilentAttempt
-              ? '자동 연결을 완료하지 못했습니다. Google 계정을 연결해 주세요.'
-              : 'Google 계정 연결에 실패했습니다. 다시 연결해 주세요.'
+              ? '자동 연결이 제한됩니다. [연결하기]를 눌러 주세요.'
+              : 'Google 계정 연결에 실패했습니다. [연결하기]를 다시 눌러 주세요.'
           );
 
           if (!wasSilentAttempt) {
@@ -1316,7 +1314,7 @@
           googleTokenExpiresAt = 0;
 
           setConnectionStatus(
-            '자료를 불러오지 못했습니다. Google 계정을 다시 연결해 주세요.'
+            '자료를 불러오지 못했습니다. [연결하기]를 눌러 다시 연결해 주세요.'
           );
 
           showError(error);
@@ -1334,7 +1332,7 @@
 
         setConnectionStatus(
           wasSilentAttempt
-            ? '자동 연결이 불가능합니다. Google 계정을 연결해 주세요.'
+            ? '자동 연결이 제한됩니다. [연결하기]를 눌러 주세요.'
             : 'Google 인증 창을 열지 못했습니다. 팝업 차단 여부를 확인해 주세요.'
         );
 
@@ -1357,7 +1355,9 @@
 
     if (!createGoogleTokenClient()) {
       setConnectionStatus(
-        'Google 인증 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'
+        silent
+          ? '자동 연결을 준비하지 못했습니다. [연결하기]를 눌러 주세요.'
+          : 'Google 인증 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'
       );
       return;
     }
@@ -1370,13 +1370,11 @@
 
     setConnectionStatus(
       silent
-        ? '기존 Google 연결 상태를 확인하고 있습니다.'
+        ? 'Google 연결 상태 확인 중...'
         : 'Google 계정 인증을 기다리고 있습니다.'
     );
 
     try {
-      // prompt:''는 기존 동의가 있는 경우 추가 동의 화면 없이 토큰을 요청합니다.
-      // 최초 수동 연결은 기본 인증 절차를 따릅니다.
       googleTokenClient.requestAccessToken(
         silent ? { prompt: '' } : {}
       );
@@ -1386,7 +1384,11 @@
 
       if (button) button.disabled = false;
 
-      setConnectionStatus('Google 계정을 연결해 주세요.');
+      setConnectionStatus(
+        silent
+          ? '자동 연결이 제한됩니다. [연결하기]를 눌러 주세요.'
+          : 'Google 계정을 연결해 주세요.'
+      );
 
       if (!silent) showError(error);
     }
@@ -1396,11 +1398,11 @@
     if (googleAuthInitialized) return;
 
     if (!createGoogleTokenClient()) {
-      if (retryCount < 20) {
+      if (retryCount < 30) {
         setTimeout(() => initializeGoogleAuth(retryCount + 1), 300);
       } else {
         setConnectionStatus(
-          'Google 인증 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'
+          'Google 인증 준비가 늦어지고 있습니다. [연결하기]를 눌러 주세요.'
         );
       }
       return;
@@ -1408,8 +1410,8 @@
 
     googleAuthInitialized = true;
 
-    // 앱을 열 때 기존 인증 권한으로 자동 연결을 시도합니다.
-    setConnectionStatus('기존 Google 연결 상태를 확인하고 있습니다.');
+    // 앱 실행 시 자동 인증을 시도하되, Safari/PWA 정책으로 실패해도 수동 버튼으로 연결할 수 있습니다.
+    setConnectionStatus('Google 연결 상태 확인 중...');
     requestGoogleAccessToken(true);
   }
 
@@ -1423,11 +1425,11 @@
       googleTokenExpiresAt = 0;
 
       setConnectionStatus(
-        'Google 계정 연결이 만료되었습니다. 다시 연결해 주세요.'
+        'Google 연결이 만료되었습니다. [연결하기]를 눌러 주세요.'
       );
 
       throw new Error(
-        'Google 계정 연결이 만료되었습니다. 상단의 Google 계정 연결 버튼을 눌러 다시 연결해 주세요.'
+        'Google 계정 연결이 만료되었습니다. 상단의 연결하기 버튼을 눌러 다시 연결해 주세요.'
       );
     }
 
