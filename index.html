@@ -879,10 +879,22 @@
     .dashboard-card {
       margin: 0 0 13px; padding: 17px; border: 1px solid #edf0f4;
       border-radius: 15px; background: #fff; box-shadow: 0 3px 12px rgba(25,42,70,.045);
+      min-width: 0;
     }
     .dashboard-card-heading { margin-bottom: 14px; color: #263449; font-size: 16px; font-weight: 800; }
-    .dashboard-month-field { margin-bottom: 13px; }
-    .dashboard-month-field input { width: 100%; }
+    .dashboard-month-field { margin-bottom: 13px; min-width: 0; width: 100%; }
+    .dashboard-month-field input,
+    #dashboardMonth {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 10px;
+      font-size: 15px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
     .dashboard-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
     .dashboard-metric { min-width: 0; padding: 12px; border-radius: 11px; background: #f7f8fa; }
     .dashboard-metric > div:last-child { margin-top: 7px; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
@@ -2125,4 +2137,3 @@
 
 </body>
 </html>
-
