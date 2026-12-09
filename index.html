@@ -767,23 +767,70 @@
 
 
     .connection-card {
-      margin: 0 0 16px;
-      padding: 15px 16px;
-      border: 1px solid #e3e9f2;
-      border-radius: 14px;
-      background: #fff;
-      box-shadow: 0 3px 12px rgba(25, 42, 70, 0.045);
-    }
-    .connection-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .connection-title { font-size: 14px; font-weight: 800; color: #26364f; }
-    .connection-status { margin-top: 5px; color: #68758a; font-size: 12px; line-height: 1.5; }
-    .connect-button {
-      flex: 0 0 auto; min-height: 42px; padding: 0 14px; border: 0; border-radius: 9px;
-      background: #2864dc; color: #fff; font-size: 13px; font-weight: 800;
-    }
-    .connect-button:disabled { opacity: .6; cursor: wait; }
-    .connection-note { margin-top: 9px; color: #7b8492; font-size: 11px; line-height: 1.45; }
-    @media (max-width: 380px) { .connection-card { padding: 13px; } .connect-button { padding: 0 10px; } }
+    
+.connection-card {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.connection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.connection-status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.connection-status {
+  color: #68758a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.connection-indicator {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #e0a02b;
+}
+
+.connection-indicator.connected {
+  background: #20a464;
+}
+
+.connect-button {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #eef4ff;
+  color: #2864dc;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.connect-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 380px) {
+  .connection-card {
+    padding: 8px 10px;
+  }
+}
+
 .form-heading-row {
   display: flex;
   align-items: center;
@@ -819,16 +866,22 @@
 
   <h1>청년부 회계</h1>
 
-  <section class="connection-card" aria-live="polite">
-    <div class="connection-row">
-      <div>
-        <div class="connection-title">Google 스프레드시트 연결</div>
-        <div class="connection-status" id="connectionStatus">Google 계정을 연결하면 테스트용 회계 자료를 불러옵니다.</div>
-      </div>
-      <button type="button" class="connect-button" id="connectButton" onclick="connectGoogle()">Google 계정 연결</button>
+  
+<section class="connection-card" aria-live="polite">
+  <div class="connection-row">
+    <div class="connection-status-wrap">
+      <span class="connection-indicator" id="connectionIndicator"></span>
+      <span class="connection-status" id="connectionStatus">Google 연결 확인 중</span>
     </div>
-    <div class="connection-note">현재 테스트용 스프레드시트에 연결하도록 설정되어 있습니다. 연결 토큰은 브라우저에 저장하지 않습니다.</div>
-  </section>
+    <button
+      type="button"
+      class="connect-button"
+      id="connectButton"
+      onclick="connectGoogle()"
+    >연결하기</button>
+  </div>
+</section>
+
 
   <div class="summary">
     <div class="label">현재 잔액</div>
@@ -1062,18 +1115,27 @@
   let silentAuthAttempt = false;
   let googleAuthInitialized = false;
 
-  function setConnectionStatus(message, connected = false) {
-    const status = document.getElementById('connectionStatus');
-    const button = document.getElementById('connectButton');
+  
+function setConnectionStatus(message, connected = false) {
+  const status = document.getElementById('connectionStatus');
+  const button = document.getElementById('connectButton');
+  const indicator = document.getElementById('connectionIndicator');
 
-    if (status) status.textContent = message;
-
-    if (button) {
-      button.textContent = connected ? '연결됨' : 'Google 계정 연결';
-      button.style.display = connected ? 'none' : 'block';
-      button.disabled = false;
-    }
+  if (status) {
+    status.textContent = connected ? 'Google 연결 완료' : message;
   }
+
+  if (indicator) {
+    indicator.classList.toggle('connected', connected);
+  }
+
+  if (button) {
+    button.textContent = '연결하기';
+    button.style.display = connected ? 'none' : 'block';
+    button.disabled = false;
+  }
+}
+
 
   function createGoogleTokenClient() {
     if (googleTokenClient) return true;
