@@ -784,7 +784,33 @@
     .connect-button:disabled { opacity: .6; cursor: wait; }
     .connection-note { margin-top: 9px; color: #7b8492; font-size: 11px; line-height: 1.45; }
     @media (max-width: 380px) { .connection-card { padding: 13px; } .connect-button { padding: 0 10px; } }
+.form-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 25px 0 12px;
+}
 
+.form-heading-row .section-title {
+  margin: 0;
+}
+
+.form-reset-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #e0e5ed;
+  border-radius: 50%;
+  background: #fff;
+  color: #657184;
+  font-size: 23px;
+  line-height: 1;
+}
   </style>
 </head>
 
@@ -1022,104 +1048,265 @@
 </div>
 
 <script>
-  // GitHub Pages + Google OAuth + Apps Script API Executable
+    // GitHub Pages + Google OAuth + Apps Script API Executable
   const GOOGLE_CLIENT_ID = '45075698310-fiufd6d85ppjdifkigt7br8ehvteiosg.apps.googleusercontent.com';
   const APPS_SCRIPT_DEPLOYMENT_ID = 'AKfycbyUPmdow4c7Onssh8Az08eq5nX8x6c9SKOxNvQCdXyY7kTWVqGp_2n44WSa7m9dvJKw';
   const APPS_SCRIPT_API_URL = `https://script.googleapis.com/v1/scripts/${APPS_SCRIPT_DEPLOYMENT_ID}:run`;
   const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+
   let googleAccessToken = null;
   let googleTokenExpiresAt = 0;
   let googleTokenClient = null;
   let googleConnectPending = false;
+  let silentAuthAttempt = false;
+  let googleAuthInitialized = false;
 
   function setConnectionStatus(message, connected = false) {
     const status = document.getElementById('connectionStatus');
     const button = document.getElementById('connectButton');
+
     if (status) status.textContent = message;
-    if (button) button.textContent = connected ? '연결됨' : 'Google 계정 연결';
+
+    if (button) {
+      button.textContent = connected ? '연결됨' : 'Google 계정 연결';
+      button.style.display = connected ? 'none' : 'block';
+      button.disabled = false;
+    }
+  }
+
+  function createGoogleTokenClient() {
+    if (googleTokenClient) return true;
+
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      return false;
+    }
+
+    googleTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GOOGLE_SCOPE,
+
+      callback: async (tokenResponse) => {
+        googleConnectPending = false;
+
+        const wasSilentAttempt = silentAuthAttempt;
+        silentAuthAttempt = false;
+
+        const button = document.getElementById('connectButton');
+        if (button) button.disabled = false;
+
+        if (tokenResponse.error || !tokenResponse.access_token) {
+          googleAccessToken = null;
+          googleTokenExpiresAt = 0;
+
+          setConnectionStatus(
+            wasSilentAttempt
+              ? '자동 연결을 완료하지 못했습니다. Google 계정을 연결해 주세요.'
+              : 'Google 계정 연결에 실패했습니다. 다시 연결해 주세요.'
+          );
+
+          if (!wasSilentAttempt) {
+            showMessage(
+              tokenResponse.error_description ||
+              tokenResponse.error ||
+              'Google 인증에 실패했습니다.',
+              'error'
+            );
+          }
+          return;
+        }
+
+        googleAccessToken = tokenResponse.access_token;
+        googleTokenExpiresAt =
+          Date.now() + (Number(tokenResponse.expires_in || 3600) * 1000);
+
+        setConnectionStatus(
+          'Google 계정이 연결되었습니다. 회계 자료를 불러옵니다.',
+          true
+        );
+
+        hideMessage();
+
+        try {
+          await Promise.all([
+            loadFormOptions(),
+            loadTransactions()
+          ]);
+
+          setConnectionStatus('회계 자료에 연결되었습니다.', true);
+        } catch (error) {
+          googleAccessToken = null;
+          googleTokenExpiresAt = 0;
+
+          setConnectionStatus(
+            '자료를 불러오지 못했습니다. Google 계정을 다시 연결해 주세요.'
+          );
+
+          showError(error);
+        }
+      },
+
+      error_callback: (error) => {
+        const wasSilentAttempt = silentAuthAttempt;
+
+        googleConnectPending = false;
+        silentAuthAttempt = false;
+
+        const button = document.getElementById('connectButton');
+        if (button) button.disabled = false;
+
+        setConnectionStatus(
+          wasSilentAttempt
+            ? '자동 연결이 불가능합니다. Google 계정을 연결해 주세요.'
+            : 'Google 인증 창을 열지 못했습니다. 팝업 차단 여부를 확인해 주세요.'
+        );
+
+        if (!wasSilentAttempt) {
+          showMessage(
+            error && error.message
+              ? error.message
+              : 'Google 인증 창을 열지 못했습니다.',
+            'error'
+          );
+        }
+      }
+    });
+
+    return true;
+  }
+
+  function requestGoogleAccessToken(silent = false) {
+    if (googleConnectPending) return;
+
+    if (!createGoogleTokenClient()) {
+      setConnectionStatus(
+        'Google 인증 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'
+      );
+      return;
+    }
+
+    googleConnectPending = true;
+    silentAuthAttempt = silent;
+
+    const button = document.getElementById('connectButton');
+    if (button) button.disabled = true;
+
+    setConnectionStatus(
+      silent
+        ? '기존 Google 연결 상태를 확인하고 있습니다.'
+        : 'Google 계정 인증을 기다리고 있습니다.'
+    );
+
+    try {
+      // prompt:''는 기존 동의가 있는 경우 추가 동의 화면 없이 토큰을 요청합니다.
+      // 최초 수동 연결은 기본 인증 절차를 따릅니다.
+      googleTokenClient.requestAccessToken(
+        silent ? { prompt: '' } : {}
+      );
+    } catch (error) {
+      googleConnectPending = false;
+      silentAuthAttempt = false;
+
+      if (button) button.disabled = false;
+
+      setConnectionStatus('Google 계정을 연결해 주세요.');
+
+      if (!silent) showError(error);
+    }
+  }
+
+  function initializeGoogleAuth(retryCount = 0) {
+    if (googleAuthInitialized) return;
+
+    if (!createGoogleTokenClient()) {
+      if (retryCount < 20) {
+        setTimeout(() => initializeGoogleAuth(retryCount + 1), 300);
+      } else {
+        setConnectionStatus(
+          'Google 인증 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'
+        );
+      }
+      return;
+    }
+
+    googleAuthInitialized = true;
+
+    // 앱을 열 때 기존 인증 권한으로 자동 연결을 시도합니다.
+    setConnectionStatus('기존 Google 연결 상태를 확인하고 있습니다.');
+    requestGoogleAccessToken(true);
   }
 
   function connectGoogle() {
-    if (googleConnectPending) return;
-    if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      showMessage('Google 인증 모듈을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.', 'error');
-      return;
-    }
-    if (!googleTokenClient) {
-      googleTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: GOOGLE_SCOPE,
-        callback: async (tokenResponse) => {
-          googleConnectPending = false;
-          const button = document.getElementById('connectButton');
-          if (button) button.disabled = false;
-          if (tokenResponse.error || !tokenResponse.access_token) {
-            googleAccessToken = null;
-            setConnectionStatus('Google 계정 연결에 실패했습니다. 다시 연결해 주세요.');
-            showMessage(tokenResponse.error_description || tokenResponse.error || 'Google 인증에 실패했습니다.', 'error');
-            return;
-          }
-          googleAccessToken = tokenResponse.access_token;
-          googleTokenExpiresAt = Date.now() + (Number(tokenResponse.expires_in || 3600) * 1000);
-          setConnectionStatus('Google 계정이 연결되었습니다. 테스트용 회계 자료를 불러옵니다.', true);
-          hideMessage();
-          try {
-            await Promise.all([loadFormOptions(), loadTransactions()]);
-            setConnectionStatus('테스트용 회계 자료에 연결되었습니다.', true);
-          } catch (error) {
-            setConnectionStatus('인증은 완료됐지만 자료를 불러오지 못했습니다. 오류를 확인해 주세요.');
-            showError(error);
-          }
-        },
-        error_callback: (error) => {
-          googleConnectPending = false;
-          const button = document.getElementById('connectButton');
-          if (button) button.disabled = false;
-          setConnectionStatus('Google 인증 창을 열지 못했습니다. 팝업 차단 여부를 확인해 주세요.');
-          showMessage(error && error.message ? error.message : 'Google 인증 창을 열지 못했습니다.', 'error');
-        }
-      });
-    }
-    googleConnectPending = true;
-    const button = document.getElementById('connectButton');
-    if (button) button.disabled = true;
-    setConnectionStatus('Google 계정 인증을 기다리고 있습니다.');
-    googleTokenClient.requestAccessToken({ prompt: googleAccessToken ? '' : 'consent' });
+    requestGoogleAccessToken(false);
   }
 
   async function apiCall(action, payload = {}) {
     if (!googleAccessToken || Date.now() >= googleTokenExpiresAt - 60000) {
       googleAccessToken = null;
-      setConnectionStatus('Google 계정 연결이 만료되었습니다. 다시 연결해 주세요.');
-      throw new Error('Google 계정 연결이 만료되었습니다. 상단의 Google 계정 연결 버튼을 눌러 다시 연결해 주세요.');
+      googleTokenExpiresAt = 0;
+
+      setConnectionStatus(
+        'Google 계정 연결이 만료되었습니다. 다시 연결해 주세요.'
+      );
+
+      throw new Error(
+        'Google 계정 연결이 만료되었습니다. 상단의 Google 계정 연결 버튼을 눌러 다시 연결해 주세요.'
+      );
     }
+
     const response = await fetch(APPS_SCRIPT_API_URL, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${googleAccessToken}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ function: 'apiRequest', parameters: [action, payload] })
+      body: JSON.stringify({
+        function: 'apiRequest',
+        parameters: [action, payload]
+      })
     });
+
     const responseText = await response.text();
     let apiResponse;
-    try { apiResponse = responseText ? JSON.parse(responseText) : {}; }
-    catch (_) { throw new Error('Google API 응답을 해석하지 못했습니다.'); }
+
+    try {
+      apiResponse = responseText ? JSON.parse(responseText) : {};
+    } catch (_) {
+      throw new Error('Google API 응답을 해석하지 못했습니다.');
+    }
 
     if (!response.ok) {
-      const message = apiResponse.error?.message || apiResponse.message || `Google API 오류 (${response.status})`;
+      const message =
+        apiResponse.error?.message ||
+        apiResponse.message ||
+        `Google API 오류 (${response.status})`;
+
       throw new Error(message);
     }
+
     if (apiResponse.error) {
-      const detail = apiResponse.error.details && apiResponse.error.details[0];
-      throw new Error(detail?.errorMessage || apiResponse.error.message || 'Apps Script 실행 중 오류가 발생했습니다.');
+      const detail =
+        apiResponse.error.details &&
+        apiResponse.error.details[0];
+
+      throw new Error(
+        detail?.errorMessage ||
+        apiResponse.error.message ||
+        'Apps Script 실행 중 오류가 발생했습니다.'
+      );
     }
+
     const result = apiResponse.response?.result;
+
     if (!result || result.success !== true) {
-      throw new Error(result?.error || 'Apps Script에서 정상적인 응답을 받지 못했습니다.');
+      throw new Error(
+        result?.error ||
+        'Apps Script에서 정상적인 응답을 받지 못했습니다.'
+      );
     }
+
     return result.data;
   }
+  
 
   // 앱 화면 상태
   let currentType = 'income';
@@ -1714,10 +1901,16 @@
     if (event.key === 'Escape') closeLookupModal();
   });
 
-  setToday();
-  document.getElementById('transactions').innerHTML =
-    '<div class="status">Google 계정 연결 후 거래 내역을 불러올 수 있습니다.</div>';
+    setToday();
 
+  document.getElementById('transactions').innerHTML =
+    '<div class="status">Google 연결 상태를 확인하고 있습니다.</div>';
+
+  // Google 인증 모듈이 준비되면 자동 연결을 시도합니다.
+  window.addEventListener('load', () => {
+    initializeGoogleAuth();
+  });
+  
   // PWA service worker: only same-origin app files are cached; Google API calls are not cached.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
