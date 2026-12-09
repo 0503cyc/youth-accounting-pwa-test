@@ -520,6 +520,33 @@
       color: #34445f;
     }
 
+    .support-sub-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .support-sub-box {
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #eef1f5;
+      border-radius: 11px;
+      background: #f7f8fa;
+    }
+
+    .support-sub-box .label {
+      font-size: 12px;
+    }
+
+    .support-sub-value {
+      margin-top: 6px;
+      color: #263449;
+      font-size: 14px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
     .section-title {
       margin: 23px 2px 11px;
       font-size: 17px;
@@ -899,13 +926,11 @@
     .dashboard-metric { min-width: 0; padding: 12px; border-radius: 11px; background: #f7f8fa; }
     .dashboard-metric > div:last-child { margin-top: 7px; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
     .dashboard-net { grid-column: 1 / -1; }
-    .support-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-    .support-value { margin-top: 7px; color: #263449; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
     .category-expense-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf0f4; font-size: 14px; }
     .category-expense-row:last-child { border-bottom: 0; }
     .category-expense-name { min-width: 0; overflow-wrap: anywhere; color: #465267; }
     .category-expense-amount { flex: 0 0 auto; color: #dc4242; font-weight: 800; }
-    @media (max-width: 380px) { .dashboard-card { padding: 14px; } .support-value { font-size: 15px; } }
+    @media (max-width: 380px) { .dashboard-card { padding: 14px; } .support-sub-value { font-size: 13px; } }
   </style>
 </head>
 
@@ -1037,6 +1062,17 @@
           <div class="label">남은 재정지원금</div>
           <div class="remaining-support" id="remainingSupport">-</div>
         </div>
+
+        <div class="support-sub-row">
+          <div class="support-sub-box">
+            <div class="label">누적 재정지원금</div>
+            <div class="support-sub-value" id="receivedSupport">0원</div>
+          </div>
+          <div class="support-sub-box">
+            <div class="label">누적 지원금 비율</div>
+            <div class="support-sub-value" id="supportRatio">0%</div>
+          </div>
+        </div>
       </div>
     </div>
     <section class="dashboard-card">
@@ -1049,13 +1085,6 @@
         <div class="dashboard-metric"><div class="label">월 수입</div><div class="income" id="dashboardIncome">0원</div></div>
         <div class="dashboard-metric"><div class="label">월 지출</div><div class="expense" id="dashboardExpense">0원</div></div>
         <div class="dashboard-metric dashboard-net"><div class="label">월 순수입</div><div id="dashboardNet">0원</div></div>
-      </div>
-    </section>
-    <section class="dashboard-card">
-      <div class="dashboard-card-heading">재정지원금 현황</div>
-      <div class="support-metrics">
-        <div><div class="label">누적 재정지원금</div><div class="support-value" id="receivedSupport">0원</div></div>
-        <div><div class="label">누적 지원금 비율</div><div class="support-value" id="supportRatio">0%</div></div>
       </div>
     </section>
     <section class="dashboard-card">
@@ -2137,3 +2166,4 @@
 
 </body>
 </html>
+```[cite: 1]
