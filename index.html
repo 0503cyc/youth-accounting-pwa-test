@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#081D4A">
   <meta name="description" content="청년부 수입과 지출을 기록하고 조회하는 회계 앱">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="청년부 회계">
+  <title>청년부 회계</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -16,57 +18,119 @@
 
     body {
       margin: 0;
-      padding: 20px;
-      background: #f5f6f8;
+      padding: 16px;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      background: #f3f5f8;
       color: #222;
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Malgun Gothic", Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .container {
-      max-width: 600px;
+      max-width: 560px;
       margin: auto;
     }
 
-    h1 { font-size: 23px; margin-bottom: 20px; }
-
-    .summary {
-      background: white;
-      border-radius: 15px;
-      padding: 22px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    h1 {
+      margin: 4px 0 18px;
+      font-size: 22px;
+      letter-spacing: -0.4px;
     }
 
     .label { color: #777; font-size: 13px; }
 
-    .balance {
-      font-size: 30px;
-      font-weight: bold;
-      margin: 8px 0 20px;
+    .summary, .form-card, .transaction, .dashboard-card {
+      background: white;
+      border: 1px solid #edf0f4;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px rgba(25, 42, 70, 0.045);
     }
 
-    .amounts { display: flex; gap: 9px; }
+    .summary {
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .balance {
+      margin: 7px 0 18px;
+      font-size: clamp(27px, 7vw, 32px);
+      font-weight: bold;
+      letter-spacing: -0.7px;
+      overflow-wrap: anywhere;
+    }
+
+    .amounts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
 
     .amount-box {
-      flex: 1;
       min-width: 0;
-      padding: 11px 9px;
+      padding: 12px;
+      border: 1px solid #eef1f5;
       background: #f7f8fa;
-      border-radius: 10px;
+      border-radius: 11px;
+    }
+
+    .amount-box:nth-child(3) {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f5f7fb;
+    }
+
+    .amount-box:nth-child(3) .label {
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     .amount-box .income,
     .amount-box .expense {
-      font-size: 14px;
+      font-size: 15px;
+      letter-spacing: -0.2px;
       overflow-wrap: anywhere;
     }
 
     .remaining-support {
-      margin-top: 7px;
-      color: #555;
-      font-size: 12px;
+      margin: 0;
+      color: #34445f;
+      font-size: 13px;
       font-weight: bold;
       line-height: 1.45;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .support-sub-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .support-sub-box {
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #eef1f5;
+      border-radius: 11px;
+      background: #f7f8fa;
+    }
+
+    .support-sub-box .label {
+      font-size: 12px;
+    }
+
+    .support-sub-value {
+      margin-top: 6px;
+      color: #263449;
+      font-size: 14px;
+      font-weight: 800;
       overflow-wrap: anywhere;
     }
 
@@ -83,34 +147,54 @@
     }
 
     .section-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: bold;
-      margin: 25px 0 12px;
+      margin: 23px 2px 11px;
+      letter-spacing: -0.25px;
     }
 
-    .form-card, .transaction {
-      background: white;
-      border-radius: 15px;
-      padding: 18px;
+    .entry-open-button {
+      width: 100%;
+      min-height: 50px;
+      padding: 15px;
+      margin: 4px 0 18px;
+      border: none;
+      border-radius: 11px;
+      background: #2864dc;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+    }
+
+    .entry-open-button:active {
+      background: #1f54be;
+    }
+
+    .form-card {
+      padding: 17px;
+      border-radius: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
 
     .type-buttons {
       display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 9px;
+      margin-bottom: 18px;
     }
 
     .type-button {
       flex: 1;
+      min-height: 47px;
       padding: 13px;
       border: 1px solid #ddd;
-      border-radius: 9px;
+      border-radius: 10px;
       background: white;
       color: #555;
       font-size: 15px;
       font-weight: bold;
+      cursor: pointer;
     }
 
     .type-button.active.income-type {
@@ -125,23 +209,32 @@
       border-color: #dc4242;
     }
 
-    .field { margin-bottom: 16px; }
+    .field {
+      margin-bottom: 15px;
+      min-width: 0;
+      width: 100%;
+    }
 
     .field label {
       display: block;
       font-size: 13px;
       font-weight: bold;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
+      color: #414b5b;
     }
 
     input, select {
       width: 100%;
-      padding: 13px;
-      border: 1px solid #ddd;
-      border-radius: 9px;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      border: 1px solid #dfe4eb;
+      border-radius: 10px;
       background: white;
-      font-size: 15px;
+      font-size: 16px;
       color: #222;
+      font-family: inherit;
     }
 
     input:focus, select:focus {
@@ -149,19 +242,31 @@
       border-color: #2864dc;
     }
 
+    #date {
+      display: block;
+      padding-left: 10px;
+      padding-right: 8px;
+      font-size: 15px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     button {
       cursor: pointer;
+      font-family: inherit;
     }
 
     .save-button {
       width: 100%;
+      min-height: 49px;
       padding: 15px;
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       background: #2864dc;
       color: white;
       font-size: 16px;
       font-weight: bold;
+      letter-spacing: -0.2px;
     }
 
     .save-button:disabled {
@@ -171,22 +276,32 @@
 
     .cancel-button {
       width: 100%;
+      min-height: 46px;
       padding: 13px;
       margin-top: 9px;
       border: 1px solid #ddd;
-      border-radius: 10px;
+      border-radius: 11px;
       background: white;
+      color: #4b5563;
       font-size: 14px;
+      font-weight: bold;
     }
 
     .refresh-button {
       width: 100%;
+      min-height: 45px;
       padding: 13px;
       border: 1px solid #ddd;
       border-radius: 10px;
       background: white;
       font-size: 14px;
       margin-top: 12px;
+    }
+
+    .transaction {
+      padding: 17px;
+      border-radius: 14px;
+      margin-bottom: 10px;
     }
 
     .transaction-top {
@@ -199,30 +314,34 @@
     .description {
       font-weight: bold;
       font-size: 14px;
+      line-height: 1.5;
       overflow-wrap: anywhere;
     }
 
     .date {
       color: #888;
       font-size: 12px;
+      line-height: 1.5;
       margin-top: 5px;
     }
 
     .category {
       color: #777;
       font-size: 12px;
+      line-height: 1.5;
     }
 
     .transaction-actions {
       display: flex;
       gap: 8px;
-      margin-top: 13px;
+      margin-top: 12px;
     }
 
     .edit-button, .delete-button {
       flex: 1;
+      min-height: 40px;
       padding: 9px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: bold;
     }
@@ -252,6 +371,8 @@
       border-radius: 9px;
       font-size: 13px;
       margin-bottom: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
     }
 
     .message.success {
@@ -266,38 +387,11 @@
       background: #fee2e2;
     }
 
-    .month-filter {
-      background: white;
-      border-radius: 15px;
-      padding: 16px;
-      margin: 18px 0 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-
-    .month-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .month-controls input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .month-controls button {
-      padding: 13px 12px;
-      border: 1px solid #ddd;
-      border-radius: 9px;
-      background: white;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
     .monthly-summary {
       display: none;
       background: white;
-      border-radius: 12px;
+      border: 1px solid #edf0f4;
+      border-radius: 13px;
       padding: 14px;
       margin: 10px 0 14px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
@@ -335,14 +429,16 @@
 
     .lookup-open-button {
       width: 100%;
+      min-height: 49px;
       padding: 15px;
-      margin: 4px 0 18px;
+      margin: 2px 0 16px;
       border: none;
-      border-radius: 10px;
-      background: #333f56;
+      border-radius: 11px;
+      background: #34445f;
       color: white;
       font-size: 16px;
       font-weight: bold;
+      letter-spacing: -0.2px;
     }
 
     .lookup-section { margin-top: 8px; }
@@ -367,6 +463,103 @@
       white-space: nowrap;
     }
 
+    /* 거래 입력/수정 팝업 모달 */
+    .entry-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .entry-modal.open { display: flex; }
+
+    .entry-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 28, 45, 0.52);
+      backdrop-filter: blur(2px);
+    }
+
+    .entry-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid #edf0f5;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 18px 50px rgba(15, 30, 55, 0.22);
+    }
+
+    .entry-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .entry-modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #202b3c;
+      letter-spacing: -0.3px;
+    }
+
+    .entry-modal-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-reset-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid #e0e5ed;
+      border-radius: 50%;
+      background: #fff;
+      color: #657184;
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .modal-close-circle {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #f0f2f6;
+      color: #5b6574;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .editing-label {
+      display: none;
+      padding: 10px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      background: #eef3ff;
+      color: #2454a6;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
     .lookup-modal {
       display: none;
       position: fixed;
@@ -389,8 +582,10 @@
       position: relative;
       width: 100%;
       max-width: 440px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
       padding: 22px;
-      border-radius: 16px;
+      border-radius: 18px;
       background: white;
       box-shadow: 0 12px 36px rgba(0,0,0,0.2);
     }
@@ -423,235 +618,15 @@
 
     .lookup-cancel-button, .lookup-apply-button {
       flex: 1;
+      min-height: 47px;
       padding: 13px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: bold;
     }
 
     .lookup-cancel-button { border: 1px solid #ddd; background: white; color: #555; }
     .lookup-apply-button { border: 0; background: #2864dc; color: white; }
-
-    @media (max-width: 380px) {
-      body { padding: 14px; }
-      .lookup-modal-card { padding: 18px; }
-    }
-
-    .editing-label {
-      display: none;
-      padding: 10px;
-      margin-bottom: 15px;
-      border-radius: 8px;
-      background: #eef3ff;
-      color: #2454a6;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    /* 모바일 화면 사용성 개선: 기존 기능과 데이터 처리 코드는 변경하지 않습니다. */
-    body {
-      padding: 16px;
-      background: #f3f5f8;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    .container { max-width: 560px; }
-
-    h1 {
-      margin: 4px 0 18px;
-      font-size: 22px;
-      letter-spacing: -0.4px;
-    }
-
-    .summary, .form-card, .transaction {
-      border: 1px solid #edf0f4;
-      box-shadow: 0 3px 12px rgba(25, 42, 70, 0.045);
-    }
-
-    .summary {
-      padding: 20px;
-      border-radius: 16px;
-    }
-
-    .balance {
-      margin: 7px 0 18px;
-      font-size: clamp(27px, 7vw, 32px);
-      letter-spacing: -0.7px;
-      overflow-wrap: anywhere;
-    }
-
-    .amounts {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .amount-box {
-      padding: 12px;
-      border: 1px solid #eef1f5;
-      border-radius: 11px;
-    }
-
-    .amount-box:nth-child(3) {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      background: #f5f7fb;
-    }
-
-    .amount-box:nth-child(3) .label {
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .amount-box .income, .amount-box .expense {
-      font-size: 15px;
-      letter-spacing: -0.2px;
-    }
-
-    .remaining-support {
-      margin: 0;
-      text-align: right;
-      font-size: 13px;
-      color: #34445f;
-    }
-
-    .support-sub-row {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .support-sub-box {
-      min-width: 0;
-      padding: 10px 12px;
-      border: 1px solid #eef1f5;
-      border-radius: 11px;
-      background: #f7f8fa;
-    }
-
-    .support-sub-box .label {
-      font-size: 12px;
-    }
-
-    .support-sub-value {
-      margin-top: 6px;
-      color: #263449;
-      font-size: 14px;
-      font-weight: 800;
-      overflow-wrap: anywhere;
-    }
-
-    .section-title {
-      margin: 23px 2px 11px;
-      font-size: 17px;
-      letter-spacing: -0.25px;
-    }
-
-    .form-card, .transaction {
-      padding: 17px;
-      border-radius: 14px;
-    }
-
-    .type-buttons { gap: 9px; margin-bottom: 18px; }
-
-    .type-button {
-      min-height: 47px;
-      border-radius: 10px;
-      font-size: 15px;
-    }
-
-    .field { margin-bottom: 15px; }
-
-    .field label {
-      margin-bottom: 7px;
-      color: #414b5b;
-      font-size: 13px;
-    }
-
-    input, select {
-      min-height: 48px;
-      padding: 12px;
-      border-color: #dfe4eb;
-      border-radius: 10px;
-      font-size: 16px;
-    }
-
-    .save-button, .lookup-open-button {
-      min-height: 49px;
-      border-radius: 11px;
-      letter-spacing: -0.2px;
-    }
-
-    .lookup-open-button {
-      margin: 2px 0 16px;
-      background: #34445f;
-    }
-
-    .transaction { margin-bottom: 10px; }
-
-    .description {
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .date, .category { line-height: 1.5; }
-
-    .transaction-actions { margin-top: 12px; }
-
-    .edit-button, .delete-button {
-      min-height: 40px;
-      border-radius: 9px;
-    }
-
-    .monthly-summary {
-      border: 1px solid #edf0f4;
-      border-radius: 13px;
-    }
-
-    .lookup-modal-card {
-      max-height: calc(100dvh - 36px);
-      overflow-y: auto;
-      border-radius: 18px;
-    }
-
-    .lookup-cancel-button, .lookup-apply-button {
-      min-height: 47px;
-      border-radius: 10px;
-    }
-
-    .refresh-button {
-      min-height: 45px;
-      border-radius: 10px;
-    }
-
-    button { -webkit-tap-highlight-color: transparent; }
-
-    @media (max-width: 380px) {
-      body { padding: 12px; }
-      .summary { padding: 16px; }
-      .form-card, .transaction { padding: 14px; }
-      .amount-box { padding: 10px; }
-      .amount-box .income, .amount-box .expense { font-size: 14px; }
-    }
-
-    /* 모바일 날짜 입력의 브라우저 기본 최소 너비로 인한 가로 넘침 방지 */
-    #transactionForm, #transactionForm .field { min-width: 0; width: 100%; }
-    #date {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      padding-left: 10px;
-      padding-right: 8px;
-      font-size: 15px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
 
     .amount-entry-row { min-width: 0; }
     .amount-entry-row #amount {
@@ -666,7 +641,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 1100;
+      z-index: 1150;
       align-items: center;
       justify-content: center;
       padding: 18px;
@@ -786,9 +761,6 @@
     }
     .amount-clear-button { border: 1px solid #e0e5ed; background: #fff; color: #657184; }
     .amount-confirm-button { border: 0; background: #2864dc; color: #fff; }
-    @media (max-width: 380px) {
-      .amount-modal-card { padding: 18px; }
-    }
 
     .connection-card {
       margin: 0 0 12px;
@@ -847,44 +819,10 @@
       cursor: wait;
     }
 
-    @media (max-width: 380px) {
-      .connection-card {
-        padding: 8px 10px;
-      }
-    }
-
-    .form-heading-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 25px 0 12px;
-    }
-
-    .form-heading-row .section-title {
-      margin: 0;
-    }
-
-    .form-reset-icon {
-      width: 36px;
-      height: 36px;
-      flex: 0 0 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      border: 1px solid #e0e5ed;
-      border-radius: 50%;
-      background: #fff;
-      color: #657184;
-      font-size: 23px;
-      line-height: 1;
-    }
-
     /* 하단 메뉴 및 화면 분리 */
-    body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
     .app-page { display: block; }
     .app-page[hidden] { display: none !important; }
+
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
       display: grid; grid-template-columns: repeat(3, 1fr);
@@ -893,41 +831,480 @@
       box-shadow: 0 -4px 18px rgba(25,42,70,.07);
       backdrop-filter: blur(12px);
     }
+
     .bottom-nav-item {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       min-height: 54px; border: 0; border-radius: 10px; background: transparent;
       color: #7b8493; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+
     .bottom-nav-item.active { color: #2864dc; background: #eef4ff; }
     .bottom-nav-icon { font-size: 22px; line-height: 1.1; }
+
+    /* 월별 예산 스타일 (회계 현황 탭 내부) */
     .dashboard-card {
-      margin: 0 0 13px; padding: 17px; border: 1px solid #edf0f4;
-      border-radius: 15px; background: #fff; box-shadow: 0 3px 12px rgba(25,42,70,.045);
+      margin: 0 0 13px;
+      padding: 16px;
       min-width: 0;
     }
-    .dashboard-card-heading { margin-bottom: 14px; color: #263449; font-size: 16px; font-weight: 800; }
-    .dashboard-month-field { margin-bottom: 13px; min-width: 0; width: 100%; }
-    .dashboard-month-field input,
-    #dashboardMonth {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      min-height: 44px;
+
+    .mp-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mp-subhead h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #263449;
+    }
+
+    .inc { color: #2563eb; }
+    .exp { color: #dc2626; }
+    .neg { color: #dc2626 !important; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 360px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .mcard {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
       padding: 10px;
-      font-size: 15px;
-      -webkit-appearance: none;
-      appearance: none;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 86px;
     }
-    .dashboard-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-    .dashboard-metric { min-width: 0; padding: 12px; border-radius: 11px; background: #f7f8fa; }
-    .dashboard-metric > div:last-child { margin-top: 7px; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
-    .dashboard-net { grid-column: 1 / -1; }
-    .category-expense-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf0f4; font-size: 14px; }
-    .category-expense-row:last-child { border-bottom: 0; }
-    .category-expense-name { min-width: 0; overflow-wrap: anywhere; color: #465267; }
-    .category-expense-amount { flex: 0 0 auto; color: #dc4242; font-weight: 800; }
-    @media (max-width: 380px) { .dashboard-card { padding: 14px; } .support-sub-value { font-size: 13px; } }
+
+    .mcard:active { transform: scale(0.98); }
+    .mcard.now { border: 2px solid #2563eb; }
+    .mcard.deficit { border-color: #fca5a5; background: #fffafa; }
+    .mname { font-size: 15px; font-weight: 700; }
+    .mbal { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .mbal-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #6b7280;
+      margin-top: 1px;
+      overflow-wrap: anywhere;
+    }
+    .msub { font-size: 10.5px; color: #9ca3af; margin-top: auto; }
+
+    .dhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .dhead-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dhead h2 { margin: 0; font-size: 18px; font-weight: 800; }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #1f2937;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back:active { background: #f3f4f6; }
+
+    .avail-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 4px;
+    }
+
+    .mini-edit-btn {
+      padding: 3px 8px;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      background: #fff;
+      color: #6b7280;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-edit-btn:active { background: #f3f4f6; }
+
+    .avail-top-box {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avail-label { font-size: 12px; color: #6b7280; font-weight: 600; }
+    .avail-val { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+    .avail-sub { font-size: 11.5px; color: #6b7280; font-weight: 500; }
+
+    .filter-sum-box {
+      margin-bottom: 10px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .filter-sum-box > div {
+      background: #f7f8fa;
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    .filter-sum-box span { display: block; font-size: 11px; color: #6b7280; }
+    .filter-sum-box b { display: block; margin-top: 2px; font-size: 13px; overflow-wrap: anywhere; }
+
+    .listhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .listhead h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .filtergroup { display: flex; gap: 5px; align-items: center; }
+
+    .chip {
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      background: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+    }
+
+    .chip.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .empty { color: #9ca3af; font-size: 13px; text-align: center; padding: 18px 8px; }
+
+    .item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .item.done .ititle { text-decoration: line-through; color: #6b7280; }
+
+    .item-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-top-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .ititle {
+      font-weight: 700;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .done-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      vertical-align: middle;
+    }
+
+    .imeta { font-size: 12px; color: #6b7280; margin-top: 4px; overflow-wrap: anywhere; }
+    .tag { padding: 1px 6px; border-radius: 6px; margin-right: 4px; font-size: 11px; }
+    .tag.income { background: #dbeafe; color: #1d4ed8; }
+    .tag.expense { background: #fee2e2; color: #b91c1c; }
+
+    .match-select {
+      max-width: 165px;
+      flex: 0 0 auto;
+      min-height: 32px;
+      padding: 3px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #f9fafb;
+      color: #1f2937;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .del-btn {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #9ca3af;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .del-btn:active {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .center-add-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .center-plus-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bfdbfe;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .center-plus-btn:active { background: #dbeafe; transform: scale(0.96); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.48);
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .modal-head.has-title {
+      justify-content: space-between;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-card input,
+    .modal-card select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 15px;
+      background: #fff;
+      color: #1f2937;
+    }
+
+    .seg { display: flex; gap: 6px; }
+    .seg button {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #1f2937;
+    }
+
+    .seg .on { background: #1f2937; color: #fff; border-color: #1f2937; }
+    .unitrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .unitrow button {
+      min-height: 38px;
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .modal-cancel {
+      flex: 1;
+      min-height: 44px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #4b5563;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      flex: 1.5;
+      min-height: 44px;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .linked-edit-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .linked-edit-card .match-select {
+      max-width: 100%;
+    }
+
+    .linked-edit-title {
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .linked-edit-meta {
+      font-size: 11.5px;
+      color: #6b7280;
+    }
+
+    @media (max-width: 380px) {
+      body { padding: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+      .summary { padding: 16px; }
+      .form-card, .transaction, .dashboard-card { padding: 14px; }
+      .amount-box { padding: 10px; }
+      .amount-box .income, .amount-box .expense { font-size: 14px; }
+      .support-sub-value { font-size: 13px; }
+      .amount-modal-card, .lookup-modal-card, .entry-modal-card { padding: 16px; }
+    }
   </style>
 </head>
 
@@ -951,13 +1328,121 @@
     </div>
   </section>
 
+  <!-- 1. 거래 입력 페이지 -->
   <section class="app-page" id="page-input">
-    <div class="form-heading-row">
-      <div class="section-title" id="formTitle">거래 입력</div>
-      <button type="button" class="form-reset-icon" onclick="resetEntryForm()" aria-label="거래 입력 초기화" title="초기화">↻</button>
+    <div class="summary">
+      <div class="label">현재 잔액</div>
+      <div class="balance" id="balance">불러오는 중...</div>
+
+      <div class="amounts">
+        <div class="amount-box">
+          <div class="label">총수입</div>
+          <div class="income" id="totalIncome">-</div>
+        </div>
+
+        <div class="amount-box">
+          <div class="label">총지출</div>
+          <div class="expense" id="totalExpense">-</div>
+        </div>
+
+        <div class="amount-box">
+          <div class="label">남은 재정지원금</div>
+          <div class="remaining-support" id="remainingSupport">-</div>
+        </div>
+
+        <div class="support-sub-row">
+          <div class="support-sub-box">
+            <div class="label">누적 재정지원금</div>
+            <div class="support-sub-value" id="receivedSupport">0원</div>
+          </div>
+          <div class="support-sub-box">
+            <div class="label">누적 지원금 비율</div>
+            <div class="support-sub-value" id="supportRatio">0%</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="form-card">
+    <button type="button" class="entry-open-button" onclick="openNewEntryModal()">
+      거래 입력
+    </button>
+
+    <div id="pageMessage" class="message"></div>
+  </section>
+
+  <!-- 2. 거래 내역 페이지 -->
+  <section class="app-page" id="page-history" hidden>
+    <button type="button" class="lookup-open-button" onclick="openLookupModal()">
+      조회
+    </button>
+
+    <div class="lookup-section" id="lookupSection">
+      <div class="lookup-result-heading" id="lookupResultHeading" style="display:none">
+        <div class="section-title" id="lookupResultTitle">조회 결과</div>
+        <button type="button" class="lookup-reset-button" onclick="resetLookup()">조회 조건 초기화</button>
+      </div>
+
+      <div class="monthly-summary" id="monthlySummary">
+        <div class="monthly-summary-title" id="monthlySummaryTitle">월별 요약</div>
+        <div class="monthly-summary-grid">
+          <div class="monthly-summary-item">
+            <div class="label">조회 수입</div>
+            <div class="value income" id="monthlyIncome">0원</div>
+          </div>
+          <div class="monthly-summary-item">
+            <div class="label">조회 지출</div>
+            <div class="value expense" id="monthlyExpense">0원</div>
+          </div>
+          <div class="monthly-summary-item">
+            <div class="label">거래 건수</div>
+            <div class="value" id="monthlyCount">0건</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">거래 내역</div>
+
+      <div id="transactions">
+        <div class="status">거래 내역을 불러오는 중입니다.</div>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        onclick="loadTransactions().catch(showError)">
+        거래 내역 새로고침
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. 회계 현황 페이지 (월별 예산 통합) -->
+  <section class="app-page" id="page-dashboard" hidden>
+    <div class="section-title">회계 현황</div>
+    <section class="dashboard-card">
+      <div id="budgetPlannerMount"></div>
+    </section>
+  </section>
+
+  <!-- 거래 입력 / 수정 팝업 -->
+  <div class="entry-modal" id="entryModal" aria-hidden="true">
+    <div class="entry-modal-backdrop" onclick="closeEntryModal()"></div>
+    <div class="entry-modal-card" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <div class="entry-modal-header">
+        <div class="entry-modal-title" id="formTitle">거래 입력</div>
+        <div class="entry-modal-actions-right">
+          <button
+            type="button"
+            class="form-reset-icon"
+            onclick="resetEntryForm()"
+            aria-label="거래 입력 초기화"
+            title="초기화">↻</button>
+          <button
+            type="button"
+            class="modal-close-circle"
+            onclick="closeEntryModal()"
+            aria-label="닫기">×</button>
+        </div>
+      </div>
 
       <div class="editing-label" id="editingLabel">
         기존 거래를 수정하고 있습니다.
@@ -1030,110 +1515,15 @@
           class="cancel-button"
           id="cancelButton"
           style="display:none"
-          onclick="cancelEdit()">
+          onclick="cancelEditAndClose()">
           수정 취소
         </button>
 
       </form>
     </div>
-  </section>
+  </div>
 
-  <section class="app-page" id="page-dashboard" hidden>
-    <div class="section-title">회계 현황</div>
-    <div class="summary">
-      <div class="label">현재 잔액</div>
-      <div class="balance" id="balance">불러오는 중...</div>
-
-      <div class="amounts">
-        <div class="amount-box">
-          <div class="label">총수입</div>
-          <div class="income" id="totalIncome">-</div>
-        </div>
-
-        <div class="amount-box">
-          <div class="label">총지출</div>
-          <div class="expense" id="totalExpense">-</div>
-        </div>
-
-        <div class="amount-box">
-          <div class="label">남은 재정지원금</div>
-          <div class="remaining-support" id="remainingSupport">-</div>
-        </div>
-
-        <div class="support-sub-row">
-          <div class="support-sub-box">
-            <div class="label">누적 재정지원금</div>
-            <div class="support-sub-value" id="receivedSupport">0원</div>
-          </div>
-          <div class="support-sub-box">
-            <div class="label">누적 지원금 비율</div>
-            <div class="support-sub-value" id="supportRatio">0%</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <section class="dashboard-card">
-      <div class="dashboard-card-heading">월별 회계 현황</div>
-      <div class="field dashboard-month-field">
-        <label for="dashboardMonth">조회 월</label>
-        <input type="month" id="dashboardMonth">
-      </div>
-      <div class="dashboard-metrics">
-        <div class="dashboard-metric"><div class="label">월 수입</div><div class="income" id="dashboardIncome">0원</div></div>
-        <div class="dashboard-metric"><div class="label">월 지출</div><div class="expense" id="dashboardExpense">0원</div></div>
-        <div class="dashboard-metric dashboard-net"><div class="label">월 순수입</div><div id="dashboardNet">0원</div></div>
-      </div>
-    </section>
-    <section class="dashboard-card">
-      <div class="dashboard-card-heading">월별 카테고리 지출</div>
-      <div id="categoryExpenseList"><div class="status">거래 내역을 불러오면 표시됩니다.</div></div>
-    </section>
-  </section>
-
-  <section class="app-page" id="page-history" hidden>
-    <button type="button" class="lookup-open-button" onclick="openLookupModal()">
-      조회
-    </button>
-
-    <div class="lookup-section" id="lookupSection">
-      <div class="lookup-result-heading" id="lookupResultHeading" style="display:none">
-        <div class="section-title" id="lookupResultTitle">조회 결과</div>
-        <button type="button" class="lookup-reset-button" onclick="resetLookup()">조회 조건 초기화</button>
-      </div>
-
-      <div class="monthly-summary" id="monthlySummary">
-        <div class="monthly-summary-title" id="monthlySummaryTitle">월별 요약</div>
-        <div class="monthly-summary-grid">
-          <div class="monthly-summary-item">
-            <div class="label">조회 수입</div>
-            <div class="value income" id="monthlyIncome">0원</div>
-          </div>
-          <div class="monthly-summary-item">
-            <div class="label">조회 지출</div>
-            <div class="value expense" id="monthlyExpense">0원</div>
-          </div>
-          <div class="monthly-summary-item">
-            <div class="label">거래 건수</div>
-            <div class="value" id="monthlyCount">0건</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title">거래 내역</div>
-
-      <div id="transactions">
-        <div class="status">거래 내역을 불러오는 중입니다.</div>
-      </div>
-
-      <button
-        type="button"
-        class="refresh-button"
-        onclick="loadTransactions().catch(showError)">
-        거래 내역 새로고침
-      </button>
-    </div>
-  </section>
-
+  <!-- 금액 입력 팝업 -->
   <div class="amount-modal" id="amountModal" aria-hidden="true">
     <div class="amount-modal-backdrop" onclick="closeAmountModal()"></div>
     <div class="amount-modal-card" role="dialog" aria-modal="true" aria-labelledby="amountModalTitle">
@@ -1166,6 +1556,7 @@
     </div>
   </div>
 
+  <!-- 조회 조건 팝업 -->
   <div class="lookup-modal" id="lookupModal" aria-hidden="true">
     <div class="lookup-modal-backdrop" onclick="closeLookupModal()"></div>
     <div class="lookup-modal-card" role="dialog" aria-modal="true" aria-labelledby="lookupModalTitle">
@@ -1201,15 +1592,19 @@
     </div>
   </div>
 
+  <!-- 월별 예산 내부 팝업 컨테이너 -->
+  <div id="budgetModalsMount"></div>
+
+  <!-- 하단 메뉴: 거래 입력 / 거래 내역 / 회계 현황 -->
   <nav class="bottom-nav" aria-label="주요 메뉴">
     <button type="button" class="bottom-nav-item active" data-page="input" onclick="showPage('input')">
       <span class="bottom-nav-icon">＋</span><span>거래 입력</span>
     </button>
-    <button type="button" class="bottom-nav-item" data-page="dashboard" onclick="showPage('dashboard')">
-      <span class="bottom-nav-icon">▥</span><span>회계 현황</span>
-    </button>
     <button type="button" class="bottom-nav-item" data-page="history" onclick="showPage('history')">
       <span class="bottom-nav-icon">☷</span><span>거래 내역</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="bottom-nav-icon">▥</span><span>회계 현황</span>
     </button>
   </nav>
 
@@ -1410,7 +1805,6 @@
 
     googleAuthInitialized = true;
 
-    // 앱 실행 시 자동 인증을 시도하되, Safari/PWA 정책으로 실패해도 수동 버튼으로 연결할 수 있습니다.
     setConnectionStatus('Google 연결 상태 확인 중...');
     requestGoogleAccessToken(true);
   }
@@ -1517,6 +1911,28 @@
     amountInput.value = formatCommaNumber(rawOrFormatted);
   }
 
+  function openEntryModal() {
+    const modal = document.getElementById('entryModal');
+    if (!modal) return;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeEntryModal() {
+    const modal = document.getElementById('entryModal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (editingRowNumber !== null) {
+      resetFormStateOnly();
+    }
+  }
+
+  function openNewEntryModal() {
+    resetFormStateOnly();
+    openEntryModal();
+  }
+
   function openAmountModal() {
     const currentAmount = parseRawNumber(document.getElementById('amount').value);
     document.getElementById('amountModalInput').value = currentAmount;
@@ -1572,13 +1988,6 @@
   }
 
   function updateAmountEntryPosition() {
-    const names = {
-      100000: '십만', 10000: '만', 1000: '천', 100: '백',
-      10: '십', 1: '일'
-    };
-    const label = amountEntryPlace === null
-      ? '직접 입력'
-      : (names[amountEntryPlace] || '일') + '의 자리';
     renderAmountInputDisplay();
   }
 
@@ -1684,7 +2093,7 @@
     return Number(value).toLocaleString('ko-KR') + '원';
   }
 
-  function changeType(type) {
+  function changeType(type, selectedCat = '') {
     currentType = type;
 
     const incomeButton = document.getElementById('incomeButton');
@@ -1699,11 +2108,11 @@
       expenseButton.classList.add('active', 'expense-type');
     }
 
-    updateCategories();
+    updateCategories(selectedCat);
     hideMessage();
   }
 
-  function updateCategories(selectedCategory = '') {
+  function updateCategories(selectedCat = '') {
     const select = document.getElementById('category');
 
     select.innerHTML = '';
@@ -1713,11 +2122,13 @@
     defaultOption.textContent = '항목을 선택해 주세요.';
     select.appendChild(defaultOption);
 
-    if (!formOptions) return;
+    const fallbackCategories = currentType === 'income'
+      ? ['재정지원금', '회비', '수련회 찬조', '캐시백', '통장이자']
+      : ['행사비', '선물비', '활동지원비', '물품구입비', '겨울수련회', '여름수련회', '임리더 LT'];
 
-    const categories = currentType === 'income'
-      ? formOptions.incomeCategories
-      : formOptions.expenseCategories;
+    const categories = formOptions
+      ? (currentType === 'income' ? formOptions.incomeCategories : formOptions.expenseCategories) || []
+      : fallbackCategories;
 
     categories.forEach(category => {
       const option = document.createElement('option');
@@ -1726,13 +2137,14 @@
       select.appendChild(option);
     });
 
-    select.value = selectedCategory;
+    select.value = selectedCat;
   }
 
   async function loadFormOptions() {
     const options = await apiCall('getFormOptions', {});
     formOptions = options || { incomeCategories: [], expenseCategories: [] };
-    updateCategories();
+    const currentCat = document.getElementById('category')?.value || '';
+    updateCategories(currentCat);
     populateCategoryFilter();
     return options;
   }
@@ -1741,6 +2153,7 @@
     if (!googleAccessToken) {
       document.getElementById('transactions').innerHTML =
         '<div class="status">Google 계정 연결 후 거래 내역을 불러올 수 있습니다.</div>';
+      syncBudgetWithLedger([]);
       return;
     }
     document.getElementById('transactions').innerHTML =
@@ -1836,7 +2249,6 @@
   function displayTransactions(data) {
     const container = document.getElementById('transactions');
 
-    // 상단 요약은 기존처럼 전체 회계 기간 기준으로 유지합니다.
     const ledgerRows = (data || []).filter(item => item.rowNumber !== 4);
 
     let totalIncome = 0;
@@ -1855,7 +2267,6 @@
     document.getElementById('totalIncome').textContent = formatMoney(totalIncome);
     document.getElementById('totalExpense').textContent = formatMoney(totalExpense);
 
-    // 재정지원금 항목으로 실제 입금된 금액만 누적해 잔여 지원금을 계산합니다.
     const receivedSupport = ledgerRows.reduce((sum, item) => {
       return item.category === '재정지원금'
         ? sum + (Number(item.income) || 0)
@@ -1863,7 +2274,11 @@
     }, 0);
     const remainingSupport = 7000000 - receivedSupport;
     document.getElementById('remainingSupport').textContent = formatMoney(remainingSupport);
-    updateDashboard(ledgerRows);
+    document.getElementById('receivedSupport').textContent = formatMoney(receivedSupport);
+    document.getElementById('supportRatio').textContent = (receivedSupport / 7000000 * 100).toFixed(1) + '%';
+
+    // 월별 예산과 거래내역 연동
+    syncBudgetWithLedger(ledgerRows);
 
     let visibleRows = ledgerRows;
 
@@ -1885,7 +2300,6 @@
       );
     }
 
-    // 조회를 실행한 경우 선택 조건에 해당하는 합계와 거래 건수를 표시합니다.
     const showFilteredSummary = hasLookupExecuted;
     if (showFilteredSummary) {
       const filteredIncome = visibleRows.reduce(
@@ -1982,20 +2396,13 @@
   }
 
   function editTransaction(item) {
-    showPage('input');
     editingRowNumber = item.rowNumber;
+    const isIncome = Number(item.income) > 0;
 
-    currentType = Number(item.income) > 0 ? 'income' : 'expense';
-
-    changeType(currentType);
-
-    document.getElementById('date').value = item.date;
-    updateCategories(item.category);
-
-    document.getElementById('description').value =
-      item.description || '';
-
-    setAmountFieldValue(item.income > 0 ? item.income : item.expense);
+    changeType(isIncome ? 'income' : 'expense', item.category || '');
+    document.getElementById('date').value = item.date || '';
+    document.getElementById('description').value = item.description || '';
+    setAmountFieldValue(isIncome ? item.income : item.expense);
 
     document.getElementById('formTitle').textContent = '거래 수정';
     document.getElementById('editingLabel').style.display = 'block';
@@ -2003,28 +2410,33 @@
     document.getElementById('cancelButton').style.display = 'block';
 
     hideMessage();
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    openEntryModal();
   }
 
-  function resetEntryForm() {
-    if (!confirm('입력 내용을 모두 초기화할까요?')) return;
-    cancelEdit();
-  }
-
-  function cancelEdit() {
+  function resetFormStateOnly() {
     editingRowNumber = null;
-
     document.getElementById('transactionForm').reset();
-
     document.getElementById('formTitle').textContent = '거래 입력';
     document.getElementById('editingLabel').style.display = 'none';
     document.getElementById('saveButton').textContent = '거래 저장';
     document.getElementById('cancelButton').style.display = 'none';
-
     setToday();
-    changeType('income');
+    changeType('income', '');
     hideMessage();
+  }
+
+  // 확인 없이 바로 초기화
+  function resetEntryForm() {
+    resetFormStateOnly();
+  }
+
+  function cancelEdit() {
+    resetFormStateOnly();
+  }
+
+  function cancelEditAndClose() {
+    resetFormStateOnly();
+    closeEntryModal();
   }
 
   async function submitTransaction(event) {
@@ -2055,18 +2467,19 @@
     hideMessage();
     try {
       let result;
-      if (editingRowNumber !== null) {
+      const wasEditing = editingRowNumber !== null;
+      if (wasEditing) {
         data.rowNumber = editingRowNumber;
         result = await apiCall('updateTransaction', data);
-        cancelEdit();
+        resetFormStateOnly();
       } else {
         result = await apiCall('saveTransaction', data);
-        saveButton.textContent = '거래 저장';
-        document.getElementById('description').value = '';
-        document.getElementById('amount').value = '';
+        // 수입/지출 저장 후 거래 항목 포함 모든 입력란 초기화
+        resetFormStateOnly();
       }
-      showMessage(result?.message || '거래가 저장되었습니다.', 'success');
       await loadTransactions();
+      closeEntryModal();
+      showMessage(result?.message || (wasEditing ? '거래가 수정되었습니다.' : '거래가 저장되었습니다.'), 'success');
     } catch (error) {
       showError(error);
     } finally {
@@ -2089,24 +2502,43 @@
     }
     try {
       const result = await apiCall('deleteTransaction', { rowNumber: item.rowNumber });
-      if (editingRowNumber === item.rowNumber) cancelEdit();
-      showMessage(result?.message || '거래가 삭제되었습니다.', 'success');
+      if (editingRowNumber === item.rowNumber) {
+        resetFormStateOnly();
+        closeEntryModal();
+      }
       await loadTransactions();
+      showMessage(result?.message || '거래가 삭제되었습니다.', 'success');
     } catch (error) {
       showError(error);
     }
   }
 
   function showMessage(message, type) {
-    const element = document.getElementById('message');
-    element.textContent = message;
-    element.className = 'message ' + type;
+    const modalMsg = document.getElementById('message');
+    const pageMsg = document.getElementById('pageMessage');
+    const isEntryOpen = document.getElementById('entryModal')?.classList.contains('open');
+
+    if (isEntryOpen && modalMsg) {
+      modalMsg.textContent = message;
+      modalMsg.className = 'message ' + type;
+      if (pageMsg) {
+        pageMsg.textContent = '';
+        pageMsg.className = 'message';
+      }
+    } else if (pageMsg) {
+      pageMsg.textContent = message;
+      pageMsg.className = 'message ' + type;
+    }
   }
 
   function hideMessage() {
-    const element = document.getElementById('message');
-    element.textContent = '';
-    element.className = 'message';
+    ['message', 'pageMessage'].forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.textContent = '';
+        element.className = 'message';
+      }
+    });
   }
 
   function showError(error) {
@@ -2114,12 +2546,17 @@
   }
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeLookupModal();
+    if (event.key === 'Escape') {
+      closeAmountModal();
+      closeEntryModal();
+      closeLookupModal();
+      closeBudgetModals();
+    }
   });
 
-  // 하단 메뉴 화면 전환
+  // 하단 메뉴 화면 전환 (거래 입력 / 거래 내역 / 회계 현황)
   function showPage(page) {
-    const pages = { input: 'page-input', dashboard: 'page-dashboard', history: 'page-history' };
+    const pages = { input: 'page-input', history: 'page-history', dashboard: 'page-dashboard' };
     Object.entries(pages).forEach(([key, id]) => {
       const element = document.getElementById(id);
       if (element) element.hidden = key !== page;
@@ -2127,60 +2564,706 @@
     document.querySelectorAll('.bottom-nav-item').forEach(button => {
       button.classList.toggle('active', button.dataset.page === page);
     });
-    if (page === 'dashboard') updateDashboard(allTransactionsData);
+    if (page === 'dashboard') {
+      renderBudgetPlanner();
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  // 선택한 월의 수입·지출·순수입과 카테고리별 지출을 계산합니다.
-  function updateDashboard(data) {
-    const monthInput = document.getElementById('dashboardMonth');
-    if (!monthInput) return;
-    if (!monthInput.value) {
-      const now = new Date();
-      monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-    }
-    const selected = monthInput.value;
-    const rows = (data || []).filter(item => item.rowNumber !== 4);
-    const monthRows = rows.filter(item => String(item.date || '').slice(0, 7) === selected);
-    const income = monthRows.reduce((sum, item) => sum + (Number(item.income) || 0), 0);
-    const expense = monthRows.reduce((sum, item) => sum + (Number(item.expense) || 0), 0);
-    document.getElementById('dashboardIncome').textContent = formatMoney(income);
-    document.getElementById('dashboardExpense').textContent = formatMoney(expense);
-    document.getElementById('dashboardNet').textContent = formatMoney(income - expense);
+  /* =========================================================================
+     월별 예산 모듈 (회계 현황 탭에 통합 + 구글 시트 거래내역 연동)
+     ========================================================================= */
+  const BUDGET_OPENING_BALANCE = 481348;
+  const BUDGET_FY_START = { year: 2026, month: 12 };
+  const BUDGET_MONTH_COUNT = 12;
+  const BUDGET_STORAGE_KEY_PLANNED = 'youth_planner_planned_v9';
 
-    const received = rows.reduce((sum, item) => item.category === '재정지원금'
-      ? sum + (Number(item.income) || 0) : sum, 0);
-    document.getElementById('receivedSupport').textContent = formatMoney(received);
-    document.getElementById('supportRatio').textContent = (received / 7000000 * 100).toFixed(1) + '%';
+  const BUDGET_INCOME_CATEGORIES = ['재정지원금', '회비', '수련회 찬조', '캐시백', '통장이자'];
+  const BUDGET_EXPENSE_CATEGORIES = ['행사비', '선물비', '활동지원비', '물품구입비', '겨울수련회', '여름수련회', '임리더 LT'];
 
-    const categoryTotals = {};
-    monthRows.forEach(item => {
-      const amount = Number(item.expense) || 0;
-      if (amount > 0) {
-        const category = item.category || '미분류';
-        categoryTotals[category] = (categoryTotals[category] || 0) + amount;
-      }
-    });
-    const list = document.getElementById('categoryExpenseList');
-    const sorted = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
-    if (!sorted.length) {
-      list.innerHTML = '<div class="status">선택한 월의 지출 내역이 없습니다.</div>';
-    } else {
-      list.innerHTML = sorted.map(([category, amount]) =>
-        '<div class="category-expense-row"><span class="category-expense-name"></span><span class="category-expense-amount"></span></div>'
-      ).join('');
-      [...list.children].forEach((row, index) => {
-        row.querySelector('.category-expense-name').textContent = sorted[index][0];
-        row.querySelector('.category-expense-amount').textContent = formatMoney(sorted[index][1]);
-      });
+  const BUDGET_INITIAL_LEDGER = [
+    { id: 'tx-2026-12-04-1', date: '2026-12-04', type: 'expense', category: '행사비', title: '성탄절 로비 및 현관 꾸미기', amount: 30500 },
+    { id: 'tx-2026-12-05-1', date: '2026-12-05', type: 'expense', category: '행사비', title: '제자반 수료식 선물', amount: 78000 },
+  ];
+
+  const budgetWon = (n) => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
+  const budgetFormatNet = (n) => `${n >= 0 ? '+' : '-'}${budgetWon(Math.abs(n))}`;
+  const budgetSum = (arr) => arr.reduce((a, b) => a + b, 0);
+  const budgetParseDigits = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;
+  const budgetFormatComma = (v) => {
+    const digits = String(v ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    return digits ? Number(digits).toLocaleString('ko-KR') : '';
+  };
+  const budgetEscapeHtml = (s) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  const budgetPad = (n) => String(n).padStart(2, '0');
+
+  function loadBudgetPlannedStorage() {
+    try {
+      const raw = localStorage.getItem(BUDGET_STORAGE_KEY_PLANNED);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
   }
 
-  document.getElementById('dashboardMonth')?.addEventListener('change', () => {
-    updateDashboard(allTransactionsData);
-  });
+  function saveBudgetPlannedStorage() {
+    try {
+      localStorage.setItem(BUDGET_STORAGE_KEY_PLANNED, JSON.stringify(budgetState.plannedEvents));
+    } catch {}
+  }
 
-  setToday();
+  function normalizeSheetTransactionsToBudgetLedger(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return structuredClone(BUDGET_INITIAL_LEDGER);
+    }
+    return rows
+      .filter(item => item && item.rowNumber !== 4 && item.date)
+      .map((item, idx) => {
+        const inc = Number(item.income) || 0;
+        const exp = Number(item.expense) || 0;
+        const isIncome = inc > 0;
+        return {
+          id: `sheet-row-${item.rowNumber ?? idx + 1}`,
+          date: String(item.date).slice(0, 10),
+          type: isIncome ? 'income' : 'expense',
+          category: item.category || (isIncome ? '회비' : '행사비'),
+          title: item.description || '(적요 없음)',
+          amount: isIncome ? inc : exp
+        };
+      });
+  }
+
+  const budgetState = {
+    ledger: structuredClone(BUDGET_INITIAL_LEDGER),
+    hasSyncedSheetLedger: false,
+    plannedEvents: loadBudgetPlannedStorage(),
+    openKey: null,
+    filterMode: 'all', // all | pending | done
+    addModalOpen: false,
+    editModalOpen: false,
+    form: {
+      type: 'expense',
+      category: BUDGET_EXPENSE_CATEGORIES[0],
+      title: '',
+      planned: '',
+    },
+  };
+
+  function syncBudgetWithLedger(sheetRows) {
+    budgetState.ledger = normalizeSheetTransactionsToBudgetLedger(sheetRows);
+    budgetState.hasSyncedSheetLedger = Array.isArray(sheetRows) && sheetRows.length > 0;
+    if (!document.getElementById('page-dashboard')?.hidden) {
+      renderBudgetPlanner();
+    }
+  }
+
+  function closeBudgetModals() {
+    if (budgetState.addModalOpen || budgetState.editModalOpen) {
+      budgetState.addModalOpen = false;
+      budgetState.editModalOpen = false;
+      renderBudgetPlanner();
+    }
+  }
+
+  function computeBudgetMonths() {
+    const startBalance = budgetState.hasSyncedSheetLedger ? 0 : BUDGET_OPENING_BALANCE;
+    let executedBalance = startBalance;
+
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${budgetPad(today.getMonth() + 1)}`;
+
+    const months = Array.from({ length: BUDGET_MONTH_COUNT }, (_, i) => {
+      const idx = BUDGET_FY_START.month - 1 + i;
+      const year = BUDGET_FY_START.year + Math.floor(idx / 12);
+      const month = (idx % 12) + 1;
+      const key = `${year}-${budgetPad(month)}`;
+
+      const monthLedger = budgetState.ledger.filter((t) => String(t.date || '').startsWith(key));
+      const monthPlannedRaw = budgetState.plannedEvents.filter((e) => e.monthKey === key);
+
+      const linkedPlannedMap = new Map();
+      const linkedTxIds = new Set();
+
+      monthPlannedRaw.forEach((ev) => {
+        if (ev.linkedTxId && monthLedger.some((t) => t.id === ev.linkedTxId)) {
+          linkedPlannedMap.set(ev.id, ev.linkedTxId);
+          linkedTxIds.add(ev.linkedTxId);
+        }
+      });
+
+      const confirmedPlannedItems = monthPlannedRaw
+        .filter((ev) => linkedPlannedMap.has(ev.id))
+        .map((ev) => {
+          const tx = monthLedger.find((t) => t.id === linkedPlannedMap.get(ev.id));
+          return {
+            ...ev,
+            kind: 'planned',
+            done: true,
+            matchedTx: tx,
+            effectiveAmount: Number(tx.amount) || 0,
+          };
+        });
+
+      const pendingPlannedItems = monthPlannedRaw
+        .filter((ev) => !linkedPlannedMap.has(ev.id))
+        .map((ev) => ({
+          ...ev,
+          kind: 'planned',
+          done: false,
+          matchedTx: null,
+          effectiveAmount: Number(ev.planned) || 0,
+        }));
+
+      const ledgerItems = monthLedger.map((tx) => {
+        linkedTxIds.add(tx.id);
+        return {
+          id: tx.id,
+          kind: 'ledger',
+          date: tx.date,
+          type: tx.type,
+          category: tx.category,
+          title: tx.title,
+          amount: Number(tx.amount) || 0,
+          done: true,
+        };
+      });
+
+      const executedInc =
+        budgetSum(ledgerItems.filter((x) => x.type === 'income').map((x) => x.amount)) +
+        budgetSum(confirmedPlannedItems.filter((x) => x.type === 'income').map((x) => x.effectiveAmount));
+      const executedExp =
+        budgetSum(ledgerItems.filter((x) => x.type === 'expense').map((x) => x.amount)) +
+        budgetSum(confirmedPlannedItems.filter((x) => x.type === 'expense').map((x) => x.effectiveAmount));
+
+      const executedEnd = executedBalance + executedInc - executedExp;
+      executedBalance = executedEnd;
+
+      const pendingNetDelta = budgetSum(
+        pendingPlannedItems.map((x) =>
+          x.type === 'income' ? Number(x.planned) || 0 : -(Number(x.planned) || 0)
+        )
+      );
+
+      const netIncludedBalance = executedEnd + pendingNetDelta;
+
+      const allDisplayItems = [
+        ...ledgerItems,
+        ...confirmedPlannedItems,
+        ...pendingPlannedItems,
+      ].sort((a, b) => {
+        const da = a.matchedTx ? a.matchedTx.date : a.date || `${key}-99`;
+        const db = b.matchedTx ? b.matchedTx.date : b.date || `${key}-99`;
+        return da.localeCompare(db);
+      });
+
+      return {
+        key,
+        year,
+        month,
+        monthLedger,
+        linkedTxIds,
+        confirmedPlannedItems,
+        pendingPlannedItems,
+        allDisplayItems,
+        executedEnd,
+        netIncludedBalance,
+        totalCount: allDisplayItems.length,
+        doneCount: allDisplayItems.filter((x) => x.done).length,
+      };
+    });
+
+    return { months, todayKey };
+  }
+
+  function renderBudgetPlanner() {
+    const mount = document.getElementById('budgetPlannerMount');
+    const modalsMount = document.getElementById('budgetModalsMount');
+    if (!mount || !modalsMount) return;
+
+    const { months, todayKey } = computeBudgetMonths();
+    const opened = months.find((m) => m.key === budgetState.openKey);
+
+    mount.innerHTML = opened
+      ? renderBudgetMonthDetail(opened)
+      : renderBudgetOverview(months, todayKey);
+
+    modalsMount.innerHTML = opened
+      ? `${renderBudgetAddModal(opened)}${renderBudgetEditLinkedModal(opened)}`
+      : '';
+
+    bindBudgetEvents(months, todayKey, opened);
+  }
+
+  function renderBudgetOverview(months, todayKey) {
+    return `
+      <div class="mp-subhead">
+        <h2>월별 예산</h2>
+      </div>
+      <div class="grid">
+        ${months
+          .map((m) => {
+            const hasUnexecuted = m.pendingPlannedItems.length > 0;
+            const netParen = hasUnexecuted ? `(${budgetFormatNet(m.netIncludedBalance)})` : '';
+
+            return `
+              <button
+                type="button"
+                class="mcard ${m.key === todayKey ? 'now' : ''} ${m.executedEnd < 0 ? 'deficit' : ''}"
+                data-open-month="${m.key}"
+              >
+                <div class="mname">${m.month}월</div>
+                <div class="mbal ${m.executedEnd < 0 ? 'neg' : ''}">
+                  ${budgetWon(m.executedEnd)}
+                  ${netParen ? `<span class="mbal-sub">${netParen}</span>` : ''}
+                </div>
+                <div class="msub">${
+                  m.totalCount ? `완료 ${m.doneCount}/${m.totalCount}` : '일정 없음'
+                }</div>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderBudgetMonthDetail(m) {
+    const filtered = m.allDisplayItems.filter((item) => {
+      if (budgetState.filterMode === 'done') return item.done;
+      if (budgetState.filterMode === 'pending') return !item.done;
+      return true;
+    });
+
+    const showFilterTotals = budgetState.filterMode === 'pending' || budgetState.filterMode === 'done';
+    const sumIncome = budgetSum(
+      filtered
+        .filter((x) => x.type === 'income')
+        .map((x) => (x.kind === 'ledger' ? x.amount : x.effectiveAmount))
+    );
+    const sumExpense = budgetSum(
+      filtered
+        .filter((x) => x.type === 'expense')
+        .map((x) => (x.kind === 'ledger' ? x.amount : x.effectiveAmount))
+    );
+    const sumNet = sumIncome - sumExpense;
+
+    const hasUnexecuted = m.pendingPlannedItems.length > 0;
+    const netParen = hasUnexecuted ? `(${budgetFormatNet(m.netIncludedBalance)})` : '';
+
+    const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
+
+    return `
+      <div class="dhead">
+        <div class="dhead-left">
+          <button type="button" class="back" id="backToOverviewBtn" aria-label="뒤로 가기">←</button>
+          <h2>${m.year}년 ${m.month}월 예산</h2>
+        </div>
+      </div>
+
+      <div class="avail-toolbar">
+        <button type="button" class="mini-edit-btn" id="openEditLinkedModalBtn">수정</button>
+      </div>
+
+      <div class="avail-top-box">
+        <span class="avail-label">잔액</span>
+        <div class="avail-val ${m.executedEnd < 0 ? 'neg' : ''}">
+          ${budgetWon(m.executedEnd)}
+          ${netParen ? `<span class="avail-sub">${netParen}</span>` : ''}
+        </div>
+      </div>
+
+      <div class="listhead">
+        <h3>일정</h3>
+        <div class="filtergroup">
+          ${[
+            ['all', '전체'],
+            ['pending', '예정'],
+            ['done', '완료'],
+          ]
+            .map(
+              ([mode, label]) =>
+                `<button type="button" class="chip ${budgetState.filterMode === mode ? 'active' : ''}" data-filter="${mode}">${label}</button>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      ${
+        showFilterTotals
+          ? `
+            <div class="filter-sum-box">
+              <div>
+                <span>수입</span>
+                <b class="inc">${budgetWon(sumIncome)}</b>
+              </div>
+              <div>
+                <span>지출</span>
+                <b class="exp">${budgetWon(sumExpense)}</b>
+              </div>
+              <div>
+                <span>합계</span>
+                <b class="${sumNet < 0 ? 'neg' : 'inc'}">${budgetFormatNet(sumNet)}</b>
+              </div>
+            </div>
+          `
+          : ''
+      }
+
+      ${filtered.length === 0 ? `<p class="empty">표시할 일정이 없습니다.</p>` : ''}
+      ${filtered
+        .map((item) => {
+          const amtClass = item.type === 'income' ? 'inc' : 'exp';
+
+          if (item.kind === 'ledger') {
+            return `
+              <div class="item">
+                <div class="item-top-row">
+                  <div class="ititle">${budgetEscapeHtml(item.title)}</div>
+                </div>
+                <div class="imeta">
+                  ${Number(item.date.slice(5, 7))}/${Number(item.date.slice(8, 10))} ·
+                  <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
+                  <span class="${amtClass}">${budgetWon(item.amount)}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          if (item.done && item.matchedTx) {
+            return `
+              <div class="item done">
+                <div class="item-top-row">
+                  <div class="ititle">
+                    ${budgetEscapeHtml(item.title)}
+                    <span class="done-badge">확정</span>
+                  </div>
+                  <div class="item-top-right">
+                    <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
+                  </div>
+                </div>
+                <div class="imeta">
+                  ${Number(item.matchedTx.date.slice(5, 7))}/${Number(item.matchedTx.date.slice(8, 10))} ·
+                  <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
+                  <span class="${amtClass}">${budgetWon(item.effectiveAmount)}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="item">
+              <div class="item-top-row">
+                <div class="ititle">${budgetEscapeHtml(item.title)}</div>
+                <div class="item-top-right">
+                  <select class="match-select" data-match-id="${item.id}">
+                    <option value="" selected>미집행</option>
+                    ${availableTxOptions
+                      .map(
+                        (tx) => `
+                      <option value="${budgetEscapeHtml(tx.id)}">
+                        ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})
+                      </option>
+                    `
+                      )
+                      .join('')}
+                  </select>
+                  <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
+                </div>
+              </div>
+              <div class="imeta">
+                <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
+                <span class="${amtClass}">${budgetWon(item.planned)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('')}
+
+      <div class="center-add-wrap">
+        <button type="button" class="center-plus-btn" id="openAddModalBtn" aria-label="일정 추가">+</button>
+      </div>
+    `;
+  }
+
+  function renderBudgetAddModal(m) {
+    const cats = budgetState.form.type === 'income' ? BUDGET_INCOME_CATEGORIES : BUDGET_EXPENSE_CATEGORIES;
+
+    return `
+      <div class="modal-backdrop ${budgetState.addModalOpen ? 'open' : ''}" id="addModalBackdrop" aria-hidden="${!budgetState.addModalOpen}">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+          <div class="modal-head has-title">
+            <h3 id="addModalTitle">일정 추가 (${m.month}월)</h3>
+            <button type="button" class="modal-close" id="closeAddModalBtn" aria-label="닫기">×</button>
+          </div>
+
+          <form id="modalEventForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="seg">
+              <button type="button" class="${budgetState.form.type === 'expense' ? 'on' : ''}" data-add-type="expense">지출</button>
+              <button type="button" class="${budgetState.form.type === 'income' ? 'on' : ''}" data-add-type="income">수입</button>
+            </div>
+
+            <select id="formCategory">
+              ${cats
+                .map(
+                  (c) =>
+                    `<option value="${budgetEscapeHtml(c)}" ${budgetState.form.category === c ? 'selected' : ''}>${budgetEscapeHtml(c)}</option>`
+                )
+                .join('')}
+            </select>
+
+            <input
+              placeholder="내용"
+              value="${budgetEscapeHtml(budgetState.form.title)}"
+              id="formTitle"
+            />
+
+            <input
+              inputMode="numeric"
+              placeholder="금액 (원)"
+              value="${budgetEscapeHtml(budgetState.form.planned)}"
+              id="formPlanned"
+            />
+
+            <div class="unitrow">
+              <button type="button" data-add-unit="10000">+1만</button>
+              <button type="button" data-add-unit="100000">+10만</button>
+              <button type="button" data-add-unit="1000000">+100만</button>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="modal-cancel" id="cancelAddModalBtn">취소</button>
+              <button type="submit" class="primary">추가</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBudgetEditLinkedModal(m) {
+    const unlinkedTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
+
+    return `
+      <div class="modal-backdrop ${budgetState.editModalOpen ? 'open' : ''}" id="editModalBackdrop" aria-hidden="${!budgetState.editModalOpen}">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="연결 변경">
+          <div class="modal-head has-title">
+            <h3>연결 변경 (${m.month}월)</h3>
+            <button type="button" class="modal-close" id="closeEditModalBtn" aria-label="닫기">×</button>
+          </div>
+
+          ${
+            m.confirmedPlannedItems.length === 0
+              ? `<p class="empty">거래내역과 연결된 일정이 없습니다.</p>`
+              : m.confirmedPlannedItems
+                  .map(
+                    (item) => `
+                      <div class="linked-edit-card">
+                        <div>
+                          <div class="linked-edit-title">${budgetEscapeHtml(item.title)}</div>
+                          <div class="linked-edit-meta">
+                            ${Number(item.matchedTx.date.slice(5, 7))}/${Number(item.matchedTx.date.slice(8, 10))} ·
+                            ${budgetEscapeHtml(item.category)} · ${budgetWon(item.effectiveAmount)}
+                          </div>
+                        </div>
+                        <select class="match-select" data-linked-change-id="${item.id}">
+                          <option value="">미집행</option>
+                          <option value="${budgetEscapeHtml(item.matchedTx.id)}" selected>
+                            ${budgetEscapeHtml(item.matchedTx.title)} (${budgetWon(item.matchedTx.amount)})
+                          </option>
+                          ${unlinkedTxOptions
+                            .map(
+                              (tx) => `
+                            <option value="${budgetEscapeHtml(tx.id)}">
+                              ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})
+                            </option>
+                          `
+                            )
+                            .join('')}
+                        </select>
+                      </div>
+                    `
+                  )
+                  .join('')
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function openBudgetMonth(key) {
+    budgetState.openKey = key;
+    budgetState.filterMode = 'all';
+    budgetState.addModalOpen = false;
+    budgetState.editModalOpen = false;
+    budgetState.form = {
+      type: 'expense',
+      category: BUDGET_EXPENSE_CATEGORIES[0],
+      title: '',
+      planned: '',
+    };
+    renderBudgetPlanner();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function bindBudgetEvents(months, todayKey, opened) {
+    if (!opened) {
+      document.querySelectorAll('[data-open-month]').forEach((btn) => {
+        btn.addEventListener('click', () => openBudgetMonth(btn.dataset.openMonth));
+      });
+      return;
+    }
+
+    document.getElementById('backToOverviewBtn')?.addEventListener('click', () => {
+      budgetState.openKey = null;
+      budgetState.addModalOpen = false;
+      budgetState.editModalOpen = false;
+      renderBudgetPlanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('openAddModalBtn')?.addEventListener('click', () => {
+      budgetState.addModalOpen = true;
+      renderBudgetPlanner();
+      setTimeout(() => document.getElementById('formTitle')?.focus(), 40);
+    });
+
+    const closeAddModal = () => {
+      budgetState.addModalOpen = false;
+      renderBudgetPlanner();
+    };
+
+    document.getElementById('closeAddModalBtn')?.addEventListener('click', closeAddModal);
+    document.getElementById('cancelAddModalBtn')?.addEventListener('click', closeAddModal);
+    document.getElementById('addModalBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'addModalBackdrop') closeAddModal();
+    });
+
+    document.getElementById('openEditLinkedModalBtn')?.addEventListener('click', () => {
+      budgetState.editModalOpen = true;
+      renderBudgetPlanner();
+    });
+
+    const closeEditModal = () => {
+      budgetState.editModalOpen = false;
+      renderBudgetPlanner();
+    };
+
+    document.getElementById('closeEditModalBtn')?.addEventListener('click', closeEditModal);
+    document.getElementById('editModalBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'editModalBackdrop') closeEditModal();
+    });
+
+    document.querySelectorAll('[data-linked-change-id]').forEach((sel) => {
+      sel.addEventListener('change', (e) => {
+        const id = Number(sel.dataset.linkedChangeId);
+        const val = e.target.value || null;
+        budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
+          ev.id === id ? { ...ev, linkedTxId: val } : ev
+        );
+        saveBudgetPlannedStorage();
+        renderBudgetPlanner();
+      });
+    });
+
+    document.querySelectorAll('[data-del-planned-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.delPlannedId);
+        budgetState.plannedEvents = budgetState.plannedEvents.filter((ev) => ev.id !== id);
+        saveBudgetPlannedStorage();
+        renderBudgetPlanner();
+      });
+    });
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        budgetState.filterMode = btn.dataset.filter;
+        renderBudgetPlanner();
+      });
+    });
+
+    document.querySelectorAll('[data-match-id]').forEach((sel) => {
+      sel.addEventListener('change', (e) => {
+        const id = Number(sel.dataset.matchId);
+        const val = e.target.value || null;
+        budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
+          ev.id === id ? { ...ev, linkedTxId: val } : ev
+        );
+        saveBudgetPlannedStorage();
+        renderBudgetPlanner();
+      });
+    });
+
+    document.querySelectorAll('[data-add-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextType = btn.dataset.addType;
+        budgetState.form.type = nextType;
+        budgetState.form.category = (nextType === 'income' ? BUDGET_INCOME_CATEGORIES : BUDGET_EXPENSE_CATEGORIES)[0];
+        renderBudgetPlanner();
+      });
+    });
+
+    document.getElementById('formCategory')?.addEventListener('change', (e) => {
+      budgetState.form.category = e.target.value;
+    });
+
+    document.getElementById('formTitle')?.addEventListener('input', (e) => {
+      budgetState.form.title = e.target.value;
+    });
+
+    const plannedInp = document.getElementById('formPlanned');
+    plannedInp?.addEventListener('input', (e) => {
+      budgetState.form.planned = budgetFormatComma(e.target.value);
+      e.target.value = budgetState.form.planned;
+    });
+
+    document.querySelectorAll('[data-add-unit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = budgetParseDigits(budgetState.form.planned) + Number(btn.dataset.addUnit);
+        budgetState.form.planned = budgetFormatComma(next);
+        renderBudgetPlanner();
+      });
+    });
+
+    document.getElementById('modalEventForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const planned = budgetParseDigits(budgetState.form.planned);
+      if (!budgetState.form.title.trim() || !planned || planned <= 0) {
+        window.alert('내용과 금액을 확인해 주세요.');
+        return;
+      }
+
+      const maxId = budgetState.plannedEvents.reduce((m, item) => Math.max(m, Number(item.id) || 0), 1000);
+      budgetState.plannedEvents = [
+        ...budgetState.plannedEvents,
+        {
+          id: maxId + 1,
+          monthKey: opened.key,
+          type: budgetState.form.type,
+          category: budgetState.form.category,
+          title: budgetState.form.title.trim(),
+          planned,
+          linkedTxId: null,
+        },
+      ];
+
+      budgetState.form.title = '';
+      budgetState.form.planned = '';
+      budgetState.addModalOpen = false;
+      saveBudgetPlannedStorage();
+      renderBudgetPlanner();
+    });
+  }
+
+  // 초기 화면 설정
+  resetFormStateOnly();
+  renderBudgetPlanner();
 
   document.getElementById('transactions').innerHTML =
     '<div class="status">Google 연결 상태를 확인하고 있습니다.</div>';
