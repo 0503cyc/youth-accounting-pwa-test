@@ -1608,11 +1608,16 @@
       event.preventDefault();
       if (amountUnitHistory.length > 0) {
         const previous = amountUnitHistory.pop();
+        const prevNumeric = Number(previous.previousValue) || 0;
+        if (prevNumeric === 0) {
+          clearAmountModalInput();
+          return;
+        }
         input.value = previous.previousValue;
         amountEntryPlace = previous.place;
       } else {
-        input.value = '0';
-        amountEntryPlace = amountUnitStartPlace;
+        clearAmountModalInput();
+        return;
       }
       updateAmountEntryPosition();
       input.focus();
@@ -1622,6 +1627,13 @@
     event.preventDefault();
     const currentRaw = parseRawNumber(input.value);
     const current = Number(currentRaw) || 0;
+    if (current === 0) {
+      clearAmountModalInput();
+      input.value = String(Number(event.key));
+      updateAmountEntryPosition();
+      input.focus();
+      return;
+    }
     const enteredPlace = amountEntryPlace;
     const next = current + Number(event.key) * enteredPlace;
     if (!Number.isSafeInteger(next)) {
