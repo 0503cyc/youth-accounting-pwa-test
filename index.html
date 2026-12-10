@@ -16,6 +16,10 @@
   <style>
     * { box-sizing: border-box; }
 
+    html, body {
+      touch-action: manipulation;
+    }
+
     body {
       margin: 0;
       padding: 16px;
@@ -25,6 +29,11 @@
       font-family: system-ui, -apple-system, "Malgun Gothic", Arial, sans-serif;
       -webkit-text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button, a, select, input, .mcard, .transaction, .item, .bottom-nav-item {
+      touch-action: manipulation;
     }
 
     .container {
@@ -2665,6 +2674,23 @@
     }
   });
 
+  // 더블클릭 및 더블탭 줌 방지
+  document.addEventListener('dblclick', event => {
+    event.preventDefault();
+  }, { passive: false });
+
+  let lastTouchEndTime = 0;
+  document.addEventListener('touchend', event => {
+    const now = Date.now();
+    if (now - lastTouchEndTime <= 300) {
+      const target = event.target;
+      if (!target || !target.closest || !target.closest('input[type="text"], textarea')) {
+        event.preventDefault();
+      }
+    }
+    lastTouchEndTime = now;
+  }, { passive: false });
+
   // 하단 메뉴 화면 전환 (거래 입력 / 거래 내역 / 회계 현황)
   function showPage(page) {
     const pages = { input: 'page-input', history: 'page-history', dashboard: 'page-dashboard' };
@@ -2754,6 +2780,7 @@
   const budgetState = {
     ledger: structuredClone(BUDGET_INITIAL_LEDGER),
     hasSyncedSheetLedger: false,
+    carryoverBalance: BUDGET_OPENING_BALANCE,
     plannedEvents: loadBudgetPlannedStorage(),
     openKey: null,
     filterMode: 'all', // all | pending | done
@@ -2767,9 +2794,39 @@
     },
   };
 
+  function extractCarryoverFromRows(sheetRows) {
+    if (!Array.isArray(sheetRows) || sheetRows.length === 0) {
+      return BUDGET_OPENING_BALANCE;
+    }
+    const row4 = sheetRows.find((item) => item && item.rowNumber === 4);
+    if (row4) {
+      if (row4.balance !== undefined && row4.balance !== null && row4.balance !== '') {
+        const bal = Number(row4.balance);
+        if (!Number.isNaN(bal)) return bal;
+      }
+      const inc = Number(row4.income) || 0;
+      const exp = Number(row4.expense) || 0;
+      if (inc || exp) return inc - exp;
+    }
+    const carryoverRow = sheetRows.find((item) =>
+      item && String(item.description || item.category || '').includes('이월')
+    );
+    if (carryoverRow) {
+      if (carryoverRow.balance !== undefined && carryoverRow.balance !== null && carryoverRow.balance !== '') {
+        const bal = Number(carryoverRow.balance);
+        if (!Number.isNaN(bal)) return bal;
+      }
+      const inc = Number(carryoverRow.income) || 0;
+      const exp = Number(carryoverRow.expense) || 0;
+      if (inc || exp) return inc - exp;
+    }
+    return BUDGET_OPENING_BALANCE;
+  }
+
   function syncBudgetWithLedger(sheetRows) {
     budgetState.ledger = normalizeSheetTransactionsToBudgetLedger(sheetRows);
     budgetState.hasSyncedSheetLedger = Array.isArray(sheetRows) && sheetRows.length > 0;
+    budgetState.carryoverBalance = extractCarryoverFromRows(sheetRows);
     if (!document.getElementById('page-dashboard')?.hidden) {
       renderBudgetPlanner();
     }
@@ -2783,8 +2840,83 @@
     }
   }
 
+  function normalizeMatchText(text) {
+    return String(text ?? '')
+      .toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/[^\p{L}\p{N}]/gu, '');
+  }
+
+  function computeSimilarityScore(aText, bText) {
+    const a = normalizeMatchText(aText);
+    const b = normalizeMatchText(bText);
+    if (!a || !b) return 0;
+    if (a === b) return 1.0;
+
+    // 부분 문자열 포함 여부 보너스
+    let containsBonus = 0;
+    if (a.includes(b) || b.includes(a)) {
+      const shorter = Math.min(a.length, b.length);
+      const longer = Math.max(a.length, b.length);
+      containsBonus = 0.72 + 0.25 * (shorter / longer);
+    }
+
+    // 문자 바이그램(2글자 단위) 자카드 유사도
+    const bigrams = (str) => {
+      if (str.length < 2) return new Set([str]);
+      const set = new Set();
+      for (let i = 0; i < str.length - 1; i++) {
+        set.add(str.slice(i, i + 2));
+      }
+      return set;
+    };
+
+    const setA = bigrams(a);
+    const setB = bigrams(b);
+    let intersection = 0;
+    setA.forEach((g) => {
+      if (setB.has(g)) intersection += 1;
+    });
+    const union = setA.size + setB.size - intersection;
+    const jaccard = union > 0 ? intersection / union : 0;
+
+    return Math.max(containsBonus, jaccard);
+  }
+
+  function findBestAutoMatchedTx(ev, monthLedger, alreadyClaimedTxIds) {
+    const evTitle = ev.title || '';
+    const evCat = ev.category || '';
+    let bestTx = null;
+    let bestScore = 0;
+
+    monthLedger.forEach((tx) => {
+      if (alreadyClaimedTxIds.has(tx.id)) return;
+      if (ev.type && tx.type && ev.type !== tx.type) return;
+
+      const titleScore = computeSimilarityScore(evTitle, tx.title || '');
+      const sameCategory = Boolean(evCat && tx.category && evCat === tx.category);
+      const sameAmount = Number(ev.planned) > 0 && Number(tx.amount) === Number(ev.planned);
+
+      let score = titleScore;
+      if (sameCategory && titleScore >= 0.45) score += 0.1;
+      if (sameAmount && titleScore >= 0.45) score += 0.12;
+
+      // 완전히 같거나 매우 비슷한 내용(임계값 0.65 이상)이면 자동 매칭
+      const isStrongMatch =
+        titleScore >= 0.65 ||
+        (sameAmount && sameCategory && titleScore >= 0.4);
+
+      if (isStrongMatch && score > bestScore) {
+        bestScore = score;
+        bestTx = tx;
+      }
+    });
+
+    return bestTx;
+  }
+
   function computeBudgetMonths() {
-    const startBalance = budgetState.hasSyncedSheetLedger ? 0 : BUDGET_OPENING_BALANCE;
+    const startBalance = budgetState.carryoverBalance ?? BUDGET_OPENING_BALANCE;
     let executedBalance = startBalance;
 
     const today = new Date();
@@ -2802,10 +2934,22 @@
       const linkedPlannedMap = new Map();
       const linkedTxIds = new Set();
 
+      // 1단계: 사용자가 수동 연결(linkedTxId)한 항목 우선 반영
       monthPlannedRaw.forEach((ev) => {
+        if (ev.unlinkedManual) return;
         if (ev.linkedTxId && monthLedger.some((t) => t.id === ev.linkedTxId)) {
           linkedPlannedMap.set(ev.id, ev.linkedTxId);
           linkedTxIds.add(ev.linkedTxId);
+        }
+      });
+
+      // 2단계: 수동 연결이 없는 예정 항목 중 비슷한 거래내역이 있으면 자동 완료 매칭
+      monthPlannedRaw.forEach((ev) => {
+        if (linkedPlannedMap.has(ev.id) || ev.unlinkedManual) return;
+        const matched = findBestAutoMatchedTx(ev, monthLedger, linkedTxIds);
+        if (matched) {
+          linkedPlannedMap.set(ev.id, matched.id);
+          linkedTxIds.add(matched.id);
         }
       });
 
@@ -3265,7 +3409,9 @@
         const id = Number(sel.dataset.linkedChangeId);
         const val = e.target.value || null;
         budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
-          ev.id === id ? { ...ev, linkedTxId: val } : ev
+          ev.id === id
+            ? { ...ev, linkedTxId: val, unlinkedManual: !val }
+            : ev
         );
         saveBudgetPlannedStorage();
         renderBudgetPlanner();
@@ -3293,7 +3439,9 @@
         const id = Number(sel.dataset.matchId);
         const val = e.target.value || null;
         budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
-          ev.id === id ? { ...ev, linkedTxId: val } : ev
+          ev.id === id
+            ? { ...ev, linkedTxId: val, unlinkedManual: !val }
+            : ev
         );
         saveBudgetPlannedStorage();
         renderBudgetPlanner();
@@ -3371,6 +3519,7 @@
         title: itemData.title,
         planned: Number(itemData.planned) || 0,
         linkedTxId: null,
+        unlinkedManual: false,
       },
     ];
     saveBudgetPlannedStorage();
