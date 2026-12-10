@@ -1594,9 +1594,9 @@
         <div class="amount-input-display" id="amountInputDisplay" aria-hidden="true">0</div>
       </div>
       <div class="amount-unit-buttons">
-        <button type="button" class="amount-unit-button" onclick="addAmountUnit(10000)">만원</button>
-        <button type="button" class="amount-unit-button" onclick="addAmountUnit(100000)">십만원</button>
-        <button type="button" class="amount-unit-button" onclick="addAmountUnit(1000000)">백만원</button>
+        <button type="button" class="amount-unit-button" onclick="addAmountUnit(10000)">+1만</button>
+        <button type="button" class="amount-unit-button" onclick="addAmountUnit(100000)">+10만</button>
+        <button type="button" class="amount-unit-button" onclick="addAmountUnit(1000000)">+100만</button>
       </div>
       <div class="amount-modal-actions">
         <button type="button" class="amount-clear-button" onclick="clearAmountModalInput()">초기화</button>
@@ -2044,16 +2044,16 @@
     const input = document.getElementById('amountModalInput');
     const raw = parseRawNumber(input.value);
     const current = Number(raw) || 0;
-    const next = amountEntryPlace === null ? (raw ? current * unit : unit) : current + unit;
+    const next = current + unit;
     if (!Number.isSafeInteger(next)) {
       showMessage('입력 가능한 금액 범위를 초과했습니다.', 'error');
       return;
     }
     input.value = String(next);
-    amountEntryPlace = Math.floor(unit / 10);
+    amountEntryPlace = null;
     amountUnitHistory = [];
-    amountUnitStartPlace = amountEntryPlace;
-    amountUnitModeActive = true;
+    amountUnitStartPlace = null;
+    amountUnitModeActive = false;
     updateAmountEntryPosition();
     input.focus();
   }
@@ -2141,6 +2141,9 @@
   function formatMoney(value) {
     return Number(value).toLocaleString('ko-KR') + '원';
   }
+
+  let entryModalMode = 'transaction'; // 'transaction' | 'planned'
+  let plannedTargetMonthKey = null;
 
   function changeType(type, selectedCat = '') {
     currentType = type;
@@ -2463,8 +2466,22 @@
     openEntryModal();
   }
 
+  function setEntryDateFieldVisible(visible) {
+    const dateInput = document.getElementById('date');
+    const dateField = dateInput ? dateInput.closest('.field') : null;
+    if (dateField) {
+      dateField.style.display = visible ? '' : 'none';
+    }
+    if (dateInput) {
+      dateInput.required = visible;
+    }
+  }
+
   function resetFormStateOnly() {
     editingRowNumber = null;
+    entryModalMode = 'transaction';
+    plannedTargetMonthKey = null;
+    setEntryDateFieldVisible(true);
     document.getElementById('transactionForm').reset();
     document.getElementById('formTitle').textContent = '거래 입력';
     document.getElementById('editingLabel').style.display = 'none';
@@ -2475,8 +2492,27 @@
     hideMessage();
   }
 
+  function openPlannedEntryModal(monthKey, monthNum) {
+    resetFormStateOnly();
+    entryModalMode = 'planned';
+    plannedTargetMonthKey = monthKey;
+    setEntryDateFieldVisible(false);
+    document.getElementById('formTitle').textContent = `일정 추가 (${monthNum}월)`;
+    document.getElementById('editingLabel').style.display = 'none';
+    document.getElementById('saveButton').textContent = '일정 추가';
+    document.getElementById('cancelButton').style.display = 'none';
+    changeType('expense', '');
+    openEntryModal();
+    setTimeout(() => document.getElementById('description')?.focus(), 50);
+  }
+
   // 확인 없이 바로 초기화
   function resetEntryForm() {
+    if (entryModalMode === 'planned' && plannedTargetMonthKey) {
+      const mNum = Number(String(plannedTargetMonthKey).slice(5, 7)) || '';
+      openPlannedEntryModal(plannedTargetMonthKey, mNum);
+      return;
+    }
     resetFormStateOnly();
   }
 
@@ -2493,11 +2529,35 @@
     event.preventDefault();
     const saveButton = document.getElementById('saveButton');
     const rawAmount = parseRawNumber(document.getElementById('amount').value);
+    const categoryVal = document.getElementById('category').value;
+    const descriptionVal = document.getElementById('description').value.trim();
+
+    if (entryModalMode === 'planned') {
+      if (!plannedTargetMonthKey || !categoryVal || !descriptionVal || !rawAmount) {
+        showMessage('모든 항목을 입력해 주세요.', 'error');
+        return;
+      }
+      if (!Number.isSafeInteger(Number(rawAmount)) || Number(rawAmount) <= 0) {
+        showMessage('금액은 1원 이상의 정수로 입력해 주세요.', 'error');
+        return;
+      }
+      addBudgetPlannedItem(plannedTargetMonthKey, {
+        type: currentType,
+        category: categoryVal,
+        title: descriptionVal,
+        planned: Number(rawAmount)
+      });
+      resetFormStateOnly();
+      closeEntryModal();
+      showMessage('일정이 추가되었습니다.', 'success');
+      return;
+    }
+
     const data = {
       type: currentType,
       date: document.getElementById('date').value,
-      category: document.getElementById('category').value,
-      description: document.getElementById('description').value.trim(),
+      category: categoryVal,
+      description: descriptionVal,
       amount: rawAmount
     };
     if (!data.date || !data.category || !data.description || !data.amount) {
@@ -2534,7 +2594,8 @@
       showError(error);
     } finally {
       saveButton.disabled = false;
-      if (editingRowNumber !== null) saveButton.textContent = '수정 내용 저장';
+      if (entryModalMode === 'planned') saveButton.textContent = '일정 추가';
+      else if (editingRowNumber !== null) saveButton.textContent = '수정 내용 저장';
       else if (saveButton.textContent === '저장 중...') saveButton.textContent = '거래 저장';
     }
   }
@@ -2845,7 +2906,7 @@
       : renderBudgetOverview(months, todayKey);
 
     modalsMount.innerHTML = opened
-      ? `${renderBudgetAddModal(opened)}${renderBudgetEditLinkedModal(opened)}`
+      ? `${renderBudgetEditLinkedModal(opened)}`
       : '';
 
     bindBudgetEvents(months, todayKey, opened);
@@ -3181,20 +3242,7 @@
     });
 
     document.getElementById('openAddModalBtn')?.addEventListener('click', () => {
-      budgetState.addModalOpen = true;
-      renderBudgetPlanner();
-      setTimeout(() => document.getElementById('formTitle')?.focus(), 40);
-    });
-
-    const closeAddModal = () => {
-      budgetState.addModalOpen = false;
-      renderBudgetPlanner();
-    };
-
-    document.getElementById('closeAddModalBtn')?.addEventListener('click', closeAddModal);
-    document.getElementById('cancelAddModalBtn')?.addEventListener('click', closeAddModal);
-    document.getElementById('addModalBackdrop')?.addEventListener('click', (e) => {
-      if (e.target.id === 'addModalBackdrop') closeAddModal();
+      openPlannedEntryModal(opened.key, opened.month);
     });
 
     document.getElementById('openEditLinkedModalBtn')?.addEventListener('click', () => {
@@ -3298,26 +3346,35 @@
         return;
       }
 
-      const maxId = budgetState.plannedEvents.reduce((m, item) => Math.max(m, Number(item.id) || 0), 1000);
-      budgetState.plannedEvents = [
-        ...budgetState.plannedEvents,
-        {
-          id: maxId + 1,
-          monthKey: opened.key,
-          type: budgetState.form.type,
-          category: categoryVal,
-          title: titleVal,
-          planned,
-          linkedTxId: null,
-        },
-      ];
+      addBudgetPlannedItem(opened.key, {
+        type: budgetState.form.type,
+        category: categoryVal,
+        title: titleVal,
+        planned,
+      });
 
       budgetState.form.title = '';
       budgetState.form.planned = '';
       budgetState.addModalOpen = false;
-      saveBudgetPlannedStorage();
-      renderBudgetPlanner();
     });
+  }
+
+  function addBudgetPlannedItem(monthKey, itemData) {
+    const maxId = budgetState.plannedEvents.reduce((m, item) => Math.max(m, Number(item.id) || 0), 1000);
+    budgetState.plannedEvents = [
+      ...budgetState.plannedEvents,
+      {
+        id: maxId + 1,
+        monthKey,
+        type: itemData.type === 'income' ? 'income' : 'expense',
+        category: itemData.category,
+        title: itemData.title,
+        planned: Number(itemData.planned) || 0,
+        linkedTxId: null,
+      },
+    ];
+    saveBudgetPlannedStorage();
+    renderBudgetPlanner();
   }
 
   // 초기 화면 설정
