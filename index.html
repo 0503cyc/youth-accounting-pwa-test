@@ -307,7 +307,7 @@
       margin-top: 12px;
     }
 
-    /* 거래 내역 카드: 적요와 금액이 겹치지 않도록 레이아웃 및 크기 조정 */
+    /* 거래 내역 카드 */
     .transaction {
       padding: 15px 16px;
       border-radius: 14px;
@@ -1082,23 +1082,27 @@
       padding: 11px 12px;
       margin-bottom: 8px;
       background: #fff;
+      overflow: hidden;
     }
 
     .item.done .ititle { text-decoration: line-through; color: #6b7280; }
 
-    /* 일정 항목 상단: 내용과 우측 셀렉트/삭제 버튼이 겹치지 않도록 배치 */
+    /* [수정 2] 일정 항목 상단: 드롭다운과 X 버튼이 칸을 벗어나지 않도록 수축 및 정렬 조정 */
     .item-top-row {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
     }
 
     .item-top-right {
       display: flex;
       align-items: center;
       gap: 4px;
-      flex: 0 0 auto;
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 58%;
     }
 
     .ititle {
@@ -1124,6 +1128,24 @@
       vertical-align: middle;
     }
 
+    .unlink-mini-btn {
+      padding: 3px 7px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #f9fafb;
+      color: #374151;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .unlink-mini-btn:active {
+      background: #e5e7eb;
+    }
+
     .imeta {
       font-size: 12px;
       color: #6b7280;
@@ -1145,8 +1167,10 @@
     .tag.expense { background: #fee2e2; color: #b91c1c; }
 
     .match-select {
-      max-width: 145px;
-      flex: 0 0 auto;
+      width: 100%;
+      max-width: 134px;
+      min-width: 0;
+      flex: 1 1 auto;
       min-height: 32px;
       padding: 3px 6px;
       border: 1px solid #d1d5db;
@@ -1155,6 +1179,7 @@
       color: #1f2937;
       font: inherit;
       font-size: 11.5px;
+      text-overflow: ellipsis;
     }
 
     .del-btn {
@@ -1203,7 +1228,7 @@
 
     .center-plus-btn:active { background: #dbeafe; transform: scale(0.96); }
 
-    /* 월별 예산 팝업 모달: 화면 중앙~상단 영역에 깔끔히 뜨도록 배치 */
+    /* 월별 예산 팝업 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1272,63 +1297,6 @@
       color: #1f2937;
     }
 
-    .seg { display: flex; gap: 6px; }
-    .seg button {
-      flex: 1;
-      min-height: 40px;
-      padding: 8px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      background: #fff;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #1f2937;
-    }
-
-    .seg .on { background: #1f2937; color: #fff; border-color: #1f2937; }
-    .unitrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .unitrow button {
-      min-height: 38px;
-      border: 1px solid #bfdbfe;
-      border-radius: 9px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
-    .modal-cancel {
-      flex: 1;
-      min-height: 44px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      background: #fff;
-      color: #4b5563;
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .primary {
-      flex: 1.5;
-      min-height: 44px;
-      padding: 11px;
-      border: none;
-      border-radius: 10px;
-      background: #2563eb;
-      color: #fff;
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .linked-edit-card {
       border: 1px solid #e5e7eb;
       border-radius: 12px;
@@ -1362,6 +1330,8 @@
       .amount-box .income, .amount-box .expense { font-size: 13.5px; }
       .support-sub-value { font-size: 13px; }
       .amount-modal-card, .lookup-modal-card, .entry-modal-card, .modal-card { padding: 16px; }
+      .item-top-right { max-width: 54%; }
+      .match-select { max-width: 108px; }
     }
   </style>
 </head>
@@ -1481,7 +1451,7 @@
     </section>
   </section>
 
-  <!-- 거래 입력 / 수정 팝업 -->
+  <!-- 거래 입력 / 수정 / 일정 추가 팝업 -->
   <div class="entry-modal" id="entryModal" aria-hidden="true">
     <div class="entry-modal-backdrop" onclick="closeEntryModal()"></div>
     <div class="entry-modal-card" role="dialog" aria-modal="true" aria-labelledby="formTitle">
@@ -1581,7 +1551,7 @@
     </div>
   </div>
 
-  <!-- 금액 입력 팝업 -->
+  <!-- 금액 입력 팝업 (거래 입력 및 일정 추가 공용) -->
   <div class="amount-modal" id="amountModal" aria-hidden="true">
     <div class="amount-modal-backdrop" onclick="closeAmountModal()"></div>
     <div class="amount-modal-card" role="dialog" aria-modal="true" aria-labelledby="amountModalTitle">
@@ -1669,13 +1639,11 @@
 </div>
 
 <script>
-  // GitHub Pages + Google OAuth + Apps Script API Executable
   const GOOGLE_CLIENT_ID = '45075698310-fiufd6d85ppjdifkigt7br8ehvteiosg.apps.googleusercontent.com';
   const APPS_SCRIPT_DEPLOYMENT_ID = 'AKfycbyUPmdow4c7Onssh8Az08eq5nX8x6c9SKOxNvQCdXyY7kTWVqGp_2n44WSa7m9dvJKw';
   const APPS_SCRIPT_API_URL = `https://script.googleapis.com/v1/scripts/${APPS_SCRIPT_DEPLOYMENT_ID}:run`;
   const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
-  // 보안상 액세스 토큰은 localStorage/sessionStorage에 저장하지 않고 메모리에만 보관합니다.
   let googleAccessToken = null;
   let googleTokenExpiresAt = 0;
   let googleTokenClient = null;
@@ -1981,7 +1949,7 @@
     if (!modal) return;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
-    if (editingRowNumber !== null) {
+    if (editingRowNumber !== null || entryModalMode === 'planned') {
       resetFormStateOnly();
     }
   }
@@ -2138,13 +2106,10 @@
 
   function setToday() {
     const now = new Date();
-
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
-
-    document.getElementById('date').value =
-      `${year}-${month}-${day}`;
+    document.getElementById('date').value = `${year}-${month}-${day}`;
   }
 
   function formatMoney(value) {
@@ -2175,7 +2140,6 @@
 
   function updateCategories(selectedCat = '') {
     const select = document.getElementById('category');
-
     select.innerHTML = '';
 
     const defaultOption = document.createElement('option');
@@ -2309,7 +2273,6 @@
 
   function displayTransactions(data) {
     const container = document.getElementById('transactions');
-
     const ledgerRows = (data || []).filter(item => item.rowNumber !== 4);
 
     let totalIncome = 0;
@@ -2338,7 +2301,6 @@
     document.getElementById('receivedSupport').textContent = formatMoney(receivedSupport);
     document.getElementById('supportRatio').textContent = (receivedSupport / 7000000 * 100).toFixed(1) + '%';
 
-    // 월별 예산과 거래내역 연동
     syncBudgetWithLedger(ledgerRows);
 
     let visibleRows = ledgerRows;
@@ -2459,8 +2421,11 @@
 
   function editTransaction(item) {
     editingRowNumber = item.rowNumber;
-    const isIncome = Number(item.income) > 0;
+    entryModalMode = 'transaction';
+    plannedTargetMonthKey = null;
+    setEntryDateFieldVisible(true);
 
+    const isIncome = Number(item.income) > 0;
     changeType(isIncome ? 'income' : 'expense', item.category || '');
     document.getElementById('date').value = item.date || '';
     document.getElementById('description').value = item.description || '';
@@ -2501,6 +2466,7 @@
     hideMessage();
   }
 
+  /* [수정 3] 일정 추가 시 기존 거래 입력과 동일한 금액 입력 모달(#amountModal) 사용 */
   function openPlannedEntryModal(monthKey, monthNum) {
     resetFormStateOnly();
     entryModalMode = 'planned';
@@ -2515,7 +2481,6 @@
     setTimeout(() => document.getElementById('description')?.focus(), 50);
   }
 
-  // 확인 없이 바로 초기화
   function resetEntryForm() {
     if (entryModalMode === 'planned' && plannedTargetMonthKey) {
       const mNum = Number(String(plannedTargetMonthKey).slice(5, 7)) || '';
@@ -2593,7 +2558,6 @@
         resetFormStateOnly();
       } else {
         result = await apiCall('saveTransaction', data);
-        // 수입/지출 저장 후 거래 항목 포함 모든 입력란 초기화
         resetFormStateOnly();
       }
       await loadTransactions();
@@ -2674,7 +2638,6 @@
     }
   });
 
-  // 더블클릭 및 더블탭 줌 방지
   document.addEventListener('dblclick', event => {
     event.preventDefault();
   }, { passive: false });
@@ -2691,7 +2654,6 @@
     lastTouchEndTime = now;
   }, { passive: false });
 
-  // 하단 메뉴 화면 전환 (거래 입력 / 거래 내역 / 회계 현황)
   function showPage(page) {
     const pages = { input: 'page-input', history: 'page-history', dashboard: 'page-dashboard' };
     Object.entries(pages).forEach(([key, id]) => {
@@ -2726,11 +2688,6 @@
   const budgetWon = (n) => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
   const budgetFormatNet = (n) => `${n >= 0 ? '+' : '-'}${budgetWon(Math.abs(n))}`;
   const budgetSum = (arr) => arr.reduce((a, b) => a + b, 0);
-  const budgetParseDigits = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;
-  const budgetFormatComma = (v) => {
-    const digits = String(v ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-    return digits ? Number(digits).toLocaleString('ko-KR') : '';
-  };
   const budgetEscapeHtml = (s) =>
     String(s ?? '')
       .replace(/&/g, '&amp;')
@@ -2784,14 +2741,7 @@
     plannedEvents: loadBudgetPlannedStorage(),
     openKey: null,
     filterMode: 'all', // all | pending | done
-    addModalOpen: false,
     editModalOpen: false,
-    form: {
-      type: 'expense',
-      category: BUDGET_EXPENSE_CATEGORIES[0],
-      title: '',
-      planned: '',
-    },
   };
 
   function extractCarryoverFromRows(sheetRows) {
@@ -2833,35 +2783,50 @@
   }
 
   function closeBudgetModals() {
-    if (budgetState.addModalOpen || budgetState.editModalOpen) {
-      budgetState.addModalOpen = false;
+    if (budgetState.editModalOpen) {
       budgetState.editModalOpen = false;
       renderBudgetPlanner();
     }
   }
 
+  /* [수정 4] 거래내역 자동 매칭 정확도 향상 */
   function normalizeMatchText(text) {
     return String(text ?? '')
       .toLowerCase()
-      .replace(/\s+/g, '')
-      .replace(/[^\p{L}\p{N}]/gu, '');
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function compactMatchText(text) {
+    return normalizeMatchText(text).replace(/\s+/g, '');
   }
 
   function computeSimilarityScore(aText, bText) {
-    const a = normalizeMatchText(aText);
-    const b = normalizeMatchText(bText);
+    const aNorm = normalizeMatchText(aText);
+    const bNorm = normalizeMatchText(bText);
+    const a = compactMatchText(aText);
+    const b = compactMatchText(bText);
     if (!a || !b) return 0;
     if (a === b) return 1.0;
 
-    // 부분 문자열 포함 여부 보너스
-    let containsBonus = 0;
-    if (a.includes(b) || b.includes(a)) {
-      const shorter = Math.min(a.length, b.length);
-      const longer = Math.max(a.length, b.length);
-      containsBonus = 0.72 + 0.25 * (shorter / longer);
+    // 1. 단어/토큰 Jaccard 유사도
+    const tokensA = new Set(aNorm.split(' ').filter(t => t.length >= 1));
+    const tokensB = new Set(bNorm.split(' ').filter(t => t.length >= 1));
+    let tokenInter = 0;
+    tokensA.forEach(t => { if (tokensB.has(t)) tokenInter += 1; });
+    const tokenUnion = tokensA.size + tokensB.size - tokenInter;
+    const tokenScore = tokenUnion > 0 ? tokenInter / tokenUnion : 0;
+
+    // 2. 길이 2 이상 부분 문자열 포함 여부 (너무 짧은 1글자 오매칭 방지)
+    let containsScore = 0;
+    const shorterLen = Math.min(a.length, b.length);
+    const longerLen = Math.max(a.length, b.length);
+    if (shorterLen >= 2 && (a.includes(b) || b.includes(a))) {
+      containsScore = 0.65 + 0.3 * (shorterLen / longerLen);
     }
 
-    // 문자 바이그램(2글자 단위) 자카드 유사도
+    // 3. 문자 바이그램(2글자 단위) Dice / Jaccard 유사도
     const bigrams = (str) => {
       if (str.length < 2) return new Set([str]);
       const set = new Set();
@@ -2873,40 +2838,46 @@
 
     const setA = bigrams(a);
     const setB = bigrams(b);
-    let intersection = 0;
-    setA.forEach((g) => {
-      if (setB.has(g)) intersection += 1;
-    });
-    const union = setA.size + setB.size - intersection;
-    const jaccard = union > 0 ? intersection / union : 0;
+    let inter = 0;
+    setA.forEach(g => { if (setB.has(g)) inter += 1; });
+    const union = setA.size + setB.size - inter;
+    const bigramScore = union > 0 ? inter / union : 0;
 
-    return Math.max(containsBonus, jaccard);
+    return Math.max(containsScore, bigramScore * 0.8 + tokenScore * 0.2);
   }
 
   function findBestAutoMatchedTx(ev, monthLedger, alreadyClaimedTxIds) {
     const evTitle = ev.title || '';
     const evCat = ev.category || '';
+    const evType = ev.type || 'expense';
+    const evAmount = Number(ev.planned) || 0;
+
     let bestTx = null;
     let bestScore = 0;
 
     monthLedger.forEach((tx) => {
       if (alreadyClaimedTxIds.has(tx.id)) return;
-      if (ev.type && tx.type && ev.type !== tx.type) return;
+      // 수입/지출 유형이 다르면 절대 자동 연결하지 않음
+      if (tx.type && tx.type !== evType) return;
 
       const titleScore = computeSimilarityScore(evTitle, tx.title || '');
       const sameCategory = Boolean(evCat && tx.category && evCat === tx.category);
-      const sameAmount = Number(ev.planned) > 0 && Number(tx.amount) === Number(ev.planned);
+      const exactAmount = evAmount > 0 && Number(tx.amount) === evAmount;
 
       let score = titleScore;
-      if (sameCategory && titleScore >= 0.45) score += 0.1;
-      if (sameAmount && titleScore >= 0.45) score += 0.12;
+      if (sameCategory) score += 0.08;
+      if (exactAmount) score += 0.12;
 
-      // 완전히 같거나 매우 비슷한 내용(임계값 0.65 이상)이면 자동 매칭
-      const isStrongMatch =
-        titleScore >= 0.65 ||
-        (sameAmount && sameCategory && titleScore >= 0.4);
+      // 정확도 기준:
+      // - 제목 유사도가 0.78 이상이면 강력 일치
+      // - 항목 + 금액이 정확히 일치하고 제목 유사도가 0.55 이상이면 일치
+      // - 제목이 완전히 동일하고 항목이 같으면 일치
+      const isReliableMatch =
+        titleScore >= 0.78 ||
+        (sameCategory && exactAmount && titleScore >= 0.55) ||
+        (titleScore === 1.0 && sameCategory);
 
-      if (isStrongMatch && score > bestScore) {
+      if (isReliableMatch && score > bestScore) {
         bestScore = score;
         bestTx = tx;
       }
@@ -2915,6 +2886,7 @@
     return bestTx;
   }
 
+  /* [수정 1 & 5] 미집행/확정 동기화 및 이중 계산 방지 */
   function computeBudgetMonths() {
     const startBalance = budgetState.carryoverBalance ?? BUDGET_OPENING_BALANCE;
     let executedBalance = startBalance;
@@ -2929,21 +2901,25 @@
       const key = `${year}-${budgetPad(month)}`;
 
       const monthLedger = budgetState.ledger.filter((t) => String(t.date || '').startsWith(key));
+      const monthLedgerMap = new Map(monthLedger.map((tx) => [tx.id, tx]));
       const monthPlannedRaw = budgetState.plannedEvents.filter((e) => e.monthKey === key);
 
       const linkedPlannedMap = new Map();
       const linkedTxIds = new Set();
 
-      // 1단계: 사용자가 수동 연결(linkedTxId)한 항목 우선 반영
+      // 1단계: 수동 연결(linkedTxId) 검증 (중복 연결 방지 및 해당 월 거래내역 존재 확인)
       monthPlannedRaw.forEach((ev) => {
         if (ev.unlinkedManual) return;
-        if (ev.linkedTxId && monthLedger.some((t) => t.id === ev.linkedTxId)) {
-          linkedPlannedMap.set(ev.id, ev.linkedTxId);
-          linkedTxIds.add(ev.linkedTxId);
+        if (ev.linkedTxId && monthLedgerMap.has(ev.linkedTxId) && !linkedTxIds.has(ev.linkedTxId)) {
+          const tx = monthLedgerMap.get(ev.linkedTxId);
+          if (!ev.type || !tx.type || ev.type === tx.type) {
+            linkedPlannedMap.set(ev.id, ev.linkedTxId);
+            linkedTxIds.add(ev.linkedTxId);
+          }
         }
       });
 
-      // 2단계: 수동 연결이 없는 예정 항목 중 비슷한 거래내역이 있으면 자동 완료 매칭
+      // 2단계: 수동 해제(unlinkedManual)되지 않은 예정 항목 중 정확히 일치하는 거래내역 자동 매칭
       monthPlannedRaw.forEach((ev) => {
         if (linkedPlannedMap.has(ev.id) || ev.unlinkedManual) return;
         const matched = findBestAutoMatchedTx(ev, monthLedger, linkedTxIds);
@@ -2956,7 +2932,7 @@
       const confirmedPlannedItems = monthPlannedRaw
         .filter((ev) => linkedPlannedMap.has(ev.id))
         .map((ev) => {
-          const tx = monthLedger.find((t) => t.id === linkedPlannedMap.get(ev.id));
+          const tx = monthLedgerMap.get(linkedPlannedMap.get(ev.id));
           return {
             ...ev,
             kind: 'planned',
@@ -2976,26 +2952,26 @@
           effectiveAmount: Number(ev.planned) || 0,
         }));
 
-      const ledgerItems = monthLedger.map((tx) => {
-        linkedTxIds.add(tx.id);
-        return {
-          id: tx.id,
-          kind: 'ledger',
-          date: tx.date,
-          type: tx.type,
-          category: tx.category,
-          title: tx.title,
-          amount: Number(tx.amount) || 0,
-          done: true,
-        };
-      });
+      const ledgerItems = monthLedger.map((tx) => ({
+        id: tx.id,
+        kind: 'ledger',
+        date: tx.date,
+        type: tx.type,
+        category: tx.category,
+        title: tx.title,
+        amount: Number(tx.amount) || 0,
+        done: true,
+        matchedPlannedItem: confirmedPlannedItems.find((cp) => cp.matchedTx && cp.matchedTx.id === tx.id) || null,
+      }));
 
-      const executedInc =
-        budgetSum(ledgerItems.filter((x) => x.type === 'income').map((x) => x.amount)) +
-        budgetSum(confirmedPlannedItems.filter((x) => x.type === 'income').map((x) => x.effectiveAmount));
-      const executedExp =
-        budgetSum(ledgerItems.filter((x) => x.type === 'expense').map((x) => x.amount)) +
-        budgetSum(confirmedPlannedItems.filter((x) => x.type === 'expense').map((x) => x.effectiveAmount));
+      // [수정 5] 거래내역(ledgerItems)에 이미 실제 집행 내역이 포함되어 있으므로
+      // confirmedPlannedItems를 중복 합산하지 않아 이중 계산을 원천 차단합니다.
+      const executedInc = budgetSum(
+        ledgerItems.filter((x) => x.type === 'income').map((x) => x.amount)
+      );
+      const executedExp = budgetSum(
+        ledgerItems.filter((x) => x.type === 'expense').map((x) => x.amount)
+      );
 
       const executedEnd = executedBalance + executedInc - executedExp;
       executedBalance = executedEnd;
@@ -3112,6 +3088,7 @@
     const hasUnexecuted = m.pendingPlannedItems.length > 0;
     const netParen = hasUnexecuted ? `(${budgetFormatNet(m.netIncludedBalance)})` : '';
 
+    // 아직 연결되지 않은 거래내역 후보 목록
     const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
 
     return `
@@ -3123,7 +3100,7 @@
       </div>
 
       <div class="avail-toolbar">
-        <button type="button" class="mini-edit-btn" id="openEditLinkedModalBtn">수정</button>
+        <button type="button" class="mini-edit-btn" id="openEditLinkedModalBtn">연결 변경</button>
       </div>
 
       <div class="avail-top-box">
@@ -3191,6 +3168,7 @@
             `;
           }
 
+          /* [수정 1] 확정된 예정 일정도 바로 '연결 해제'하여 다시 미집행/재선택 가능 */
           if (item.done && item.matchedTx) {
             return `
               <div class="item done">
@@ -3200,6 +3178,7 @@
                     <span class="done-badge">확정</span>
                   </div>
                   <div class="item-top-right">
+                    <button type="button" class="unlink-mini-btn" data-unlink-id="${item.id}">연결 해제</button>
                     <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
                   </div>
                 </div>
@@ -3207,17 +3186,19 @@
                   ${Number(item.matchedTx.date.slice(5, 7))}/${Number(item.matchedTx.date.slice(8, 10))} ·
                   <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
                   <span class="${amtClass}">${budgetWon(item.effectiveAmount)}</span>
+                  (${budgetEscapeHtml(item.matchedTx.title)})
                 </div>
               </div>
             `;
           }
 
+          /* [수정 1 & 2] 미집행 드롭다운 및 X 버튼 위치 정렬 + 기존 연결이 있던 경우 재선택 안내 */
           return `
             <div class="item">
               <div class="item-top-row">
                 <div class="ititle">${budgetEscapeHtml(item.title)}</div>
                 <div class="item-top-right">
-                  <select class="match-select" data-match-id="${item.id}">
+                  <select class="match-select" data-match-id="${item.id}" aria-label="거래내역 선택">
                     <option value="" selected>미집행</option>
                     ${availableTxOptions
                       .map(
@@ -3243,63 +3224,6 @@
 
       <div class="center-add-wrap">
         <button type="button" class="center-plus-btn" id="openAddModalBtn" aria-label="일정 추가">+</button>
-      </div>
-    `;
-  }
-
-  function renderBudgetAddModal(m) {
-    const cats = budgetState.form.type === 'income' ? BUDGET_INCOME_CATEGORIES : BUDGET_EXPENSE_CATEGORIES;
-
-    return `
-      <div class="modal-backdrop ${budgetState.addModalOpen ? 'open' : ''}" id="addModalBackdrop" aria-hidden="${!budgetState.addModalOpen}">
-        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
-          <div class="modal-head has-title">
-            <h3 id="addModalTitle">일정 추가 (${m.month}월)</h3>
-            <button type="button" class="modal-close" id="closeAddModalBtn" aria-label="닫기">×</button>
-          </div>
-
-          <form id="modalEventForm" style="display:flex;flex-direction:column;gap:10px;">
-            <div class="seg">
-              <button type="button" class="${budgetState.form.type === 'expense' ? 'on' : ''}" data-add-type="expense">지출</button>
-              <button type="button" class="${budgetState.form.type === 'income' ? 'on' : ''}" data-add-type="income">수입</button>
-            </div>
-
-            <select id="formCategory">
-              ${cats
-                .map(
-                  (c) =>
-                    `<option value="${budgetEscapeHtml(c)}" ${budgetState.form.category === c ? 'selected' : ''}>${budgetEscapeHtml(c)}</option>`
-                )
-                .join('')}
-            </select>
-
-            <input
-              type="text"
-              placeholder="내용"
-              value="${budgetEscapeHtml(budgetState.form.title)}"
-              id="formTitle"
-            />
-
-            <input
-              type="text"
-              inputmode="numeric"
-              placeholder="금액 (원)"
-              value="${budgetEscapeHtml(budgetState.form.planned)}"
-              id="formPlanned"
-            />
-
-            <div class="unitrow">
-              <button type="button" data-add-unit="10000">+1만</button>
-              <button type="button" data-add-unit="100000">+10만</button>
-              <button type="button" data-add-unit="1000000">+100만</button>
-            </div>
-
-            <div class="modal-actions">
-              <button type="button" class="modal-cancel" id="cancelAddModalBtn">취소</button>
-              <button type="submit" class="primary">추가</button>
-            </div>
-          </form>
-        </div>
       </div>
     `;
   }
@@ -3357,14 +3281,7 @@
   function openBudgetMonth(key) {
     budgetState.openKey = key;
     budgetState.filterMode = 'all';
-    budgetState.addModalOpen = false;
     budgetState.editModalOpen = false;
-    budgetState.form = {
-      type: 'expense',
-      category: BUDGET_EXPENSE_CATEGORIES[0],
-      title: '',
-      planned: '',
-    };
     renderBudgetPlanner();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -3379,7 +3296,6 @@
 
     document.getElementById('backToOverviewBtn')?.addEventListener('click', () => {
       budgetState.openKey = null;
-      budgetState.addModalOpen = false;
       budgetState.editModalOpen = false;
       renderBudgetPlanner();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3409,8 +3325,21 @@
         const id = Number(sel.dataset.linkedChangeId);
         const val = e.target.value || null;
         budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
-          ev.id === id
+          Number(ev.id) === id
             ? { ...ev, linkedTxId: val, unlinkedManual: !val }
+            : ev
+        );
+        saveBudgetPlannedStorage();
+        renderBudgetPlanner();
+      });
+    });
+
+    document.querySelectorAll('[data-unlink-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.unlinkId);
+        budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
+          Number(ev.id) === id
+            ? { ...ev, linkedTxId: null, unlinkedManual: true }
             : ev
         );
         saveBudgetPlannedStorage();
@@ -3421,7 +3350,7 @@
     document.querySelectorAll('[data-del-planned-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = Number(btn.dataset.delPlannedId);
-        budgetState.plannedEvents = budgetState.plannedEvents.filter((ev) => ev.id !== id);
+        budgetState.plannedEvents = budgetState.plannedEvents.filter((ev) => Number(ev.id) !== id);
         saveBudgetPlannedStorage();
         renderBudgetPlanner();
       });
@@ -3439,71 +3368,13 @@
         const id = Number(sel.dataset.matchId);
         const val = e.target.value || null;
         budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
-          ev.id === id
+          Number(ev.id) === id
             ? { ...ev, linkedTxId: val, unlinkedManual: !val }
             : ev
         );
         saveBudgetPlannedStorage();
         renderBudgetPlanner();
       });
-    });
-
-    document.querySelectorAll('[data-add-type]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextType = btn.dataset.addType;
-        budgetState.form.type = nextType;
-        budgetState.form.category = (nextType === 'income' ? BUDGET_INCOME_CATEGORIES : BUDGET_EXPENSE_CATEGORIES)[0];
-        renderBudgetPlanner();
-      });
-    });
-
-    document.getElementById('formCategory')?.addEventListener('change', (e) => {
-      budgetState.form.category = e.target.value;
-    });
-
-    document.getElementById('formTitle')?.addEventListener('input', (e) => {
-      budgetState.form.title = e.target.value;
-    });
-
-    const plannedInp = document.getElementById('formPlanned');
-    plannedInp?.addEventListener('input', (e) => {
-      budgetState.form.planned = budgetFormatComma(e.target.value);
-      e.target.value = budgetState.form.planned;
-    });
-
-    document.querySelectorAll('[data-add-unit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const next = budgetParseDigits(budgetState.form.planned) + Number(btn.dataset.addUnit);
-        budgetState.form.planned = budgetFormatComma(next);
-        renderBudgetPlanner();
-      });
-    });
-
-    document.getElementById('modalEventForm')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const titleInput = document.getElementById('formTitle');
-      const plannedInput = document.getElementById('formPlanned');
-      const categorySelect = document.getElementById('formCategory');
-
-      const titleVal = (titleInput ? titleInput.value : budgetState.form.title || '').trim();
-      const planned = budgetParseDigits(plannedInput ? plannedInput.value : budgetState.form.planned);
-      const categoryVal = categorySelect ? categorySelect.value : budgetState.form.category;
-
-      if (!titleVal || !planned || planned <= 0) {
-        window.alert('내용과 금액을 확인해 주세요.');
-        return;
-      }
-
-      addBudgetPlannedItem(opened.key, {
-        type: budgetState.form.type,
-        category: categoryVal,
-        title: titleVal,
-        planned,
-      });
-
-      budgetState.form.title = '';
-      budgetState.form.planned = '';
-      budgetState.addModalOpen = false;
     });
   }
 
@@ -3533,12 +3404,10 @@
   document.getElementById('transactions').innerHTML =
     '<div class="status">Google 연결 상태를 확인하고 있습니다.</div>';
 
-  // Google 인증 모듈이 준비되면 자동 연결을 시도합니다.
   window.addEventListener('load', () => {
     initializeGoogleAuth();
   });
 
-  // PWA service worker: only same-origin app files are cached; Google API calls are not cached.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js').catch(error => {
