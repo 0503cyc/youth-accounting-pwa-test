@@ -307,7 +307,6 @@
       margin-top: 12px;
     }
 
-    /* 거래 내역 카드 */
     .transaction {
       padding: 15px 16px;
       border-radius: 14px;
@@ -504,7 +503,6 @@
       white-space: nowrap;
     }
 
-    /* 거래 입력/수정 팝업 모달 */
     .entry-modal {
       display: none;
       position: fixed;
@@ -757,12 +755,11 @@
       justify-content: flex-end;
       padding: 0 15px;
       color: #1d2c45;
-      font-size: clamp(18px, 6vw, 25px);
+      font-size: 25px;
       font-weight: 800;
       letter-spacing: -0.5px;
       pointer-events: none;
-      white-space: nowrap;
-      overflow: hidden;
+      white-space: pre;
       z-index: 2;
     }
     .amount-input-display .active-digit {
@@ -861,7 +858,6 @@
       cursor: wait;
     }
 
-    /* 하단 메뉴 및 화면 분리 */
     .app-page { display: block; }
     .app-page[hidden] { display: none !important; }
 
@@ -883,7 +879,6 @@
     .bottom-nav-item.active { color: #2864dc; background: #eef4ff; }
     .bottom-nav-icon { font-size: 22px; line-height: 1.1; }
 
-    /* 월별 예산 스타일 (회계 현황 탭 내부) */
     .dashboard-card {
       margin: 0 0 13px;
       padding: 16px;
@@ -993,14 +988,14 @@
     }
 
     .mini-edit-btn {
-      padding: 3px 8px;
-      border: 1px solid #e5e7eb;
-      border-radius: 7px;
+      padding: 4px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
       background: #fff;
-      color: #6b7280;
+      color: #374151;
       font: inherit;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -1082,15 +1077,11 @@
       padding: 11px 12px;
       margin-bottom: 8px;
       background: #fff;
-      overflow: hidden;
     }
 
-    .item.done .ititle { text-decoration: line-through; color: #6b7280; }
-
-    /* [수정 2] 일정 항목 상단: 드롭다운과 X 버튼이 칸을 벗어나지 않도록 수축 및 정렬 조정 */
     .item-top-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
       min-width: 0;
@@ -1128,24 +1119,6 @@
       vertical-align: middle;
     }
 
-    .unlink-mini-btn {
-      padding: 3px 7px;
-      border: 1px solid #d1d5db;
-      border-radius: 7px;
-      background: #f9fafb;
-      color: #374151;
-      font: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      flex: 0 0 auto;
-      cursor: pointer;
-    }
-
-    .unlink-mini-btn:active {
-      background: #e5e7eb;
-    }
-
     .imeta {
       font-size: 12px;
       color: #6b7280;
@@ -1168,7 +1141,7 @@
 
     .match-select {
       width: 100%;
-      max-width: 134px;
+      max-width: 136px;
       min-width: 0;
       flex: 1 1 auto;
       min-height: 32px;
@@ -1228,7 +1201,6 @@
 
     .center-plus-btn:active { background: #dbeafe; transform: scale(0.96); }
 
-    /* 월별 예산 팝업 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1284,42 +1256,58 @@
       cursor: pointer;
     }
 
-    .modal-card input,
-    .modal-card select {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      font: inherit;
-      font-size: 15px;
-      background: #fff;
-      color: #1f2937;
-    }
-
     .linked-edit-card {
       border: 1px solid #e5e7eb;
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px;
       background: #f9fafb;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .linked-edit-card .match-select {
-      max-width: 100%;
+    .linked-edit-info {
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .linked-edit-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
+      color: #1f2937;
       overflow-wrap: anywhere;
     }
 
     .linked-edit-meta {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #6b7280;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .linked-edit-amount {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .revert-pending-btn {
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid #fca5a5;
+      border-radius: 9px;
+      background: #fff;
+      color: #dc2626;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .revert-pending-btn:active {
+      background: #fee2e2;
     }
 
     @media (max-width: 380px) {
@@ -1551,7 +1539,7 @@
     </div>
   </div>
 
-  <!-- 금액 입력 팝업 (거래 입력 및 일정 추가 공용) -->
+  <!-- 금액 입력 팝업 -->
   <div class="amount-modal" id="amountModal" aria-hidden="true">
     <div class="amount-modal-backdrop" onclick="closeAmountModal()"></div>
     <div class="amount-modal-card" role="dialog" aria-modal="true" aria-labelledby="amountModalTitle">
@@ -1573,9 +1561,9 @@
         <div class="amount-input-display" id="amountInputDisplay" aria-hidden="true">0</div>
       </div>
       <div class="amount-unit-buttons">
-        <button type="button" class="amount-unit-button" onclick="addAmountUnit(10000)">+1만</button>
-        <button type="button" class="amount-unit-button" onclick="addAmountUnit(100000)">+10만</button>
-        <button type="button" class="amount-unit-button" onclick="addAmountUnit(1000000)">+100만</button>
+        <button type="button" class="amount-unit-button" onclick="addAmountUnit(10000)">만원</button>
+        <button type="button" class="amount-unit-button" onclick="addAmountUnit(100000)">십만원</button>
+        <button type="button" class="amount-unit-button" onclick="addAmountUnit(1000000)">백만원</button>
       </div>
       <div class="amount-modal-actions">
         <button type="button" class="amount-clear-button" onclick="clearAmountModalInput()">초기화</button>
@@ -1907,7 +1895,6 @@
     return result.data;
   }
 
-  // 앱 화면 상태
   let currentType = 'income';
   let formOptions = null;
   let editingRowNumber = null;
@@ -1916,6 +1903,7 @@
   let selectedMonth = '';
   let selectedCategory = '';
   let hasLookupExecuted = false;
+
   let amountEntryPlace = null;
   let amountUnitHistory = [];
   let amountUnitStartPlace = null;
@@ -2014,6 +2002,13 @@
   }
 
   function updateAmountEntryPosition() {
+    const names = {
+      100000: '십만', 10000: '만', 1000: '천', 100: '백',
+      10: '십', 1: '일'
+    };
+    const label = amountEntryPlace === null
+      ? '직접 입력'
+      : (names[amountEntryPlace] || '일') + '의 자리';
     renderAmountInputDisplay();
   }
 
@@ -2021,16 +2016,16 @@
     const input = document.getElementById('amountModalInput');
     const raw = parseRawNumber(input.value);
     const current = Number(raw) || 0;
-    const next = current + unit;
+    const next = amountEntryPlace === null ? (raw ? current * unit : unit) : current + unit;
     if (!Number.isSafeInteger(next)) {
       showMessage('입력 가능한 금액 범위를 초과했습니다.', 'error');
       return;
     }
     input.value = String(next);
-    amountEntryPlace = null;
+    amountEntryPlace = Math.floor(unit / 10);
     amountUnitHistory = [];
-    amountUnitStartPlace = null;
-    amountUnitModeActive = false;
+    amountUnitStartPlace = amountEntryPlace;
+    amountUnitModeActive = true;
     updateAmountEntryPosition();
     input.focus();
   }
@@ -2466,7 +2461,6 @@
     hideMessage();
   }
 
-  /* [수정 3] 일정 추가 시 기존 거래 입력과 동일한 금액 입력 모달(#amountModal) 사용 */
   function openPlannedEntryModal(monthKey, monthNum) {
     resetFormStateOnly();
     entryModalMode = 'planned';
@@ -2669,16 +2663,10 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  /* =========================================================================
-     월별 예산 모듈 (회계 현황 탭에 통합 + 구글 시트 거래내역 연동)
-     ========================================================================= */
   const BUDGET_OPENING_BALANCE = 481348;
   const BUDGET_FY_START = { year: 2026, month: 12 };
   const BUDGET_MONTH_COUNT = 12;
   const BUDGET_STORAGE_KEY_PLANNED = 'youth_planner_planned_v9';
-
-  const BUDGET_INCOME_CATEGORIES = ['재정지원금', '회비', '수련회 찬조', '캐시백', '통장이자'];
-  const BUDGET_EXPENSE_CATEGORIES = ['행사비', '선물비', '활동지원비', '물품구입비', '겨울수련회', '여름수련회', '임리더 LT'];
 
   const BUDGET_INITIAL_LEDGER = [
     { id: 'tx-2026-12-04-1', date: '2026-12-04', type: 'expense', category: '행사비', title: '성탄절 로비 및 현관 꾸미기', amount: 30500 },
@@ -2740,7 +2728,7 @@
     carryoverBalance: BUDGET_OPENING_BALANCE,
     plannedEvents: loadBudgetPlannedStorage(),
     openKey: null,
-    filterMode: 'all', // all | pending | done
+    filterMode: 'all',
     editModalOpen: false,
   };
 
@@ -2789,7 +2777,6 @@
     }
   }
 
-  /* [수정 4] 거래내역 자동 매칭 정확도 향상 */
   function normalizeMatchText(text) {
     return String(text ?? '')
       .toLowerCase()
@@ -2810,7 +2797,6 @@
     if (!a || !b) return 0;
     if (a === b) return 1.0;
 
-    // 1. 단어/토큰 Jaccard 유사도
     const tokensA = new Set(aNorm.split(' ').filter(t => t.length >= 1));
     const tokensB = new Set(bNorm.split(' ').filter(t => t.length >= 1));
     let tokenInter = 0;
@@ -2818,7 +2804,6 @@
     const tokenUnion = tokensA.size + tokensB.size - tokenInter;
     const tokenScore = tokenUnion > 0 ? tokenInter / tokenUnion : 0;
 
-    // 2. 길이 2 이상 부분 문자열 포함 여부 (너무 짧은 1글자 오매칭 방지)
     let containsScore = 0;
     const shorterLen = Math.min(a.length, b.length);
     const longerLen = Math.max(a.length, b.length);
@@ -2826,7 +2811,6 @@
       containsScore = 0.65 + 0.3 * (shorterLen / longerLen);
     }
 
-    // 3. 문자 바이그램(2글자 단위) Dice / Jaccard 유사도
     const bigrams = (str) => {
       if (str.length < 2) return new Set([str]);
       const set = new Set();
@@ -2857,7 +2841,6 @@
 
     monthLedger.forEach((tx) => {
       if (alreadyClaimedTxIds.has(tx.id)) return;
-      // 수입/지출 유형이 다르면 절대 자동 연결하지 않음
       if (tx.type && tx.type !== evType) return;
 
       const titleScore = computeSimilarityScore(evTitle, tx.title || '');
@@ -2868,10 +2851,6 @@
       if (sameCategory) score += 0.08;
       if (exactAmount) score += 0.12;
 
-      // 정확도 기준:
-      // - 제목 유사도가 0.78 이상이면 강력 일치
-      // - 항목 + 금액이 정확히 일치하고 제목 유사도가 0.55 이상이면 일치
-      // - 제목이 완전히 동일하고 항목이 같으면 일치
       const isReliableMatch =
         titleScore >= 0.78 ||
         (sameCategory && exactAmount && titleScore >= 0.55) ||
@@ -2886,7 +2865,6 @@
     return bestTx;
   }
 
-  /* [수정 1 & 5] 미집행/확정 동기화 및 이중 계산 방지 */
   function computeBudgetMonths() {
     const startBalance = budgetState.carryoverBalance ?? BUDGET_OPENING_BALANCE;
     let executedBalance = startBalance;
@@ -2907,7 +2885,6 @@
       const linkedPlannedMap = new Map();
       const linkedTxIds = new Set();
 
-      // 1단계: 수동 연결(linkedTxId) 검증 (중복 연결 방지 및 해당 월 거래내역 존재 확인)
       monthPlannedRaw.forEach((ev) => {
         if (ev.unlinkedManual) return;
         if (ev.linkedTxId && monthLedgerMap.has(ev.linkedTxId) && !linkedTxIds.has(ev.linkedTxId)) {
@@ -2919,7 +2896,6 @@
         }
       });
 
-      // 2단계: 수동 해제(unlinkedManual)되지 않은 예정 항목 중 정확히 일치하는 거래내역 자동 매칭
       monthPlannedRaw.forEach((ev) => {
         if (linkedPlannedMap.has(ev.id) || ev.unlinkedManual) return;
         const matched = findBestAutoMatchedTx(ev, monthLedger, linkedTxIds);
@@ -2952,20 +2928,21 @@
           effectiveAmount: Number(ev.planned) || 0,
         }));
 
-      const ledgerItems = monthLedger.map((tx) => ({
-        id: tx.id,
-        kind: 'ledger',
-        date: tx.date,
-        type: tx.type,
-        category: tx.category,
-        title: tx.title,
-        amount: Number(tx.amount) || 0,
-        done: true,
-        matchedPlannedItem: confirmedPlannedItems.find((cp) => cp.matchedTx && cp.matchedTx.id === tx.id) || null,
-      }));
+      const ledgerItems = monthLedger.map((tx) => {
+        const matchedPlanned = confirmedPlannedItems.find((cp) => cp.matchedTx && cp.matchedTx.id === tx.id) || null;
+        return {
+          id: tx.id,
+          kind: 'ledger',
+          date: tx.date,
+          type: tx.type,
+          category: tx.category,
+          title: tx.title,
+          amount: Number(tx.amount) || 0,
+          done: true,
+          confirmedPlanned: matchedPlanned,
+        };
+      });
 
-      // [수정 5] 거래내역(ledgerItems)에 이미 실제 집행 내역이 포함되어 있으므로
-      // confirmedPlannedItems를 중복 합산하지 않아 이중 계산을 원천 차단합니다.
       const executedInc = budgetSum(
         ledgerItems.filter((x) => x.type === 'income').map((x) => x.amount)
       );
@@ -2986,13 +2963,15 @@
 
       const allDisplayItems = [
         ...ledgerItems,
-        ...confirmedPlannedItems,
         ...pendingPlannedItems,
       ].sort((a, b) => {
-        const da = a.matchedTx ? a.matchedTx.date : a.date || `${key}-99`;
-        const db = b.matchedTx ? b.matchedTx.date : b.date || `${key}-99`;
+        const da = a.date || `${key}-99`;
+        const db = b.date || `${key}-99`;
         return da.localeCompare(db);
       });
+
+      const totalCount = ledgerItems.length + pendingPlannedItems.length;
+      const doneCount = ledgerItems.length;
 
       return {
         key,
@@ -3005,8 +2984,8 @@
         allDisplayItems,
         executedEnd,
         netIncludedBalance,
-        totalCount: allDisplayItems.length,
-        doneCount: allDisplayItems.filter((x) => x.done).length,
+        totalCount,
+        doneCount,
       };
     });
 
@@ -3076,19 +3055,18 @@
     const sumIncome = budgetSum(
       filtered
         .filter((x) => x.type === 'income')
-        .map((x) => (x.kind === 'ledger' ? x.amount : x.effectiveAmount))
+        .map((x) => (x.kind === 'ledger' ? x.amount : Number(x.planned) || 0))
     );
     const sumExpense = budgetSum(
       filtered
         .filter((x) => x.type === 'expense')
-        .map((x) => (x.kind === 'ledger' ? x.amount : x.effectiveAmount))
+        .map((x) => (x.kind === 'ledger' ? x.amount : Number(x.planned) || 0))
     );
     const sumNet = sumIncome - sumExpense;
 
     const hasUnexecuted = m.pendingPlannedItems.length > 0;
     const netParen = hasUnexecuted ? `(${budgetFormatNet(m.netIncludedBalance)})` : '';
 
-    // 아직 연결되지 않은 거래내역 후보 목록
     const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
 
     return `
@@ -3100,7 +3078,7 @@
       </div>
 
       <div class="avail-toolbar">
-        <button type="button" class="mini-edit-btn" id="openEditLinkedModalBtn">연결 변경</button>
+        <button type="button" class="mini-edit-btn" id="openEditLinkedModalBtn">수정</button>
       </div>
 
       <div class="avail-top-box">
@@ -3157,7 +3135,10 @@
             return `
               <div class="item">
                 <div class="item-top-row">
-                  <div class="ititle">${budgetEscapeHtml(item.title)}</div>
+                  <div class="ititle">
+                    ${budgetEscapeHtml(item.title)}
+                    ${item.confirmedPlanned ? `<span class="done-badge">완료</span>` : ''}
+                  </div>
                 </div>
                 <div class="imeta">
                   ${Number(item.date.slice(5, 7))}/${Number(item.date.slice(8, 10))} ·
@@ -3168,37 +3149,12 @@
             `;
           }
 
-          /* [수정 1] 확정된 예정 일정도 바로 '연결 해제'하여 다시 미집행/재선택 가능 */
-          if (item.done && item.matchedTx) {
-            return `
-              <div class="item done">
-                <div class="item-top-row">
-                  <div class="ititle">
-                    ${budgetEscapeHtml(item.title)}
-                    <span class="done-badge">확정</span>
-                  </div>
-                  <div class="item-top-right">
-                    <button type="button" class="unlink-mini-btn" data-unlink-id="${item.id}">연결 해제</button>
-                    <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
-                  </div>
-                </div>
-                <div class="imeta">
-                  ${Number(item.matchedTx.date.slice(5, 7))}/${Number(item.matchedTx.date.slice(8, 10))} ·
-                  <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
-                  <span class="${amtClass}">${budgetWon(item.effectiveAmount)}</span>
-                  (${budgetEscapeHtml(item.matchedTx.title)})
-                </div>
-              </div>
-            `;
-          }
-
-          /* [수정 1 & 2] 미집행 드롭다운 및 X 버튼 위치 정렬 + 기존 연결이 있던 경우 재선택 안내 */
           return `
             <div class="item">
               <div class="item-top-row">
                 <div class="ititle">${budgetEscapeHtml(item.title)}</div>
                 <div class="item-top-right">
-                  <select class="match-select" data-match-id="${item.id}" aria-label="거래내역 선택">
+                  <select class="match-select" data-match-id="${item.id}" aria-label="거래내역 연결">
                     <option value="" selected>미집행</option>
                     ${availableTxOptions
                       .map(
@@ -3229,48 +3185,38 @@
   }
 
   function renderBudgetEditLinkedModal(m) {
-    const unlinkedTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
-
     return `
       <div class="modal-backdrop ${budgetState.editModalOpen ? 'open' : ''}" id="editModalBackdrop" aria-hidden="${!budgetState.editModalOpen}">
-        <div class="modal-card" role="dialog" aria-modal="true" aria-label="연결 변경">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="완료 일정 수정">
           <div class="modal-head has-title">
-            <h3>연결 변경 (${m.month}월)</h3>
+            <h3>완료된 일정 (${m.month}월)</h3>
             <button type="button" class="modal-close" id="closeEditModalBtn" aria-label="닫기">×</button>
           </div>
 
           ${
             m.confirmedPlannedItems.length === 0
-              ? `<p class="empty">거래내역과 연결된 일정이 없습니다.</p>`
+              ? `<p class="empty">완료된 일정이 없습니다.</p>`
               : m.confirmedPlannedItems
-                  .map(
-                    (item) => `
+                  .map((item) => {
+                    const tx = item.matchedTx;
+                    const amtClass = item.type === 'income' ? 'inc' : 'exp';
+                    return `
                       <div class="linked-edit-card">
-                        <div>
+                        <div class="linked-edit-info">
                           <div class="linked-edit-title">${budgetEscapeHtml(item.title)}</div>
                           <div class="linked-edit-meta">
-                            ${Number(item.matchedTx.date.slice(5, 7))}/${Number(item.matchedTx.date.slice(8, 10))} ·
-                            ${budgetEscapeHtml(item.category)} · ${budgetWon(item.effectiveAmount)}
+                            일자: ${budgetEscapeHtml(tx.date)} ·
+                            <span class="linked-edit-amount ${amtClass}">${budgetWon(item.effectiveAmount)}</span>
                           </div>
                         </div>
-                        <select class="match-select" data-linked-change-id="${item.id}">
-                          <option value="">미집행</option>
-                          <option value="${budgetEscapeHtml(item.matchedTx.id)}" selected>
-                            ${budgetEscapeHtml(item.matchedTx.title)} (${budgetWon(item.matchedTx.amount)})
-                          </option>
-                          ${unlinkedTxOptions
-                            .map(
-                              (tx) => `
-                            <option value="${budgetEscapeHtml(tx.id)}">
-                              ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})
-                            </option>
-                          `
-                            )
-                            .join('')}
-                        </select>
+                        <button
+                          type="button"
+                          class="revert-pending-btn"
+                          data-revert-pending-id="${item.id}"
+                        >미집행으로 되돌리기</button>
                       </div>
-                    `
-                  )
+                    `;
+                  })
                   .join('')
           }
         </div>
@@ -3320,23 +3266,9 @@
       if (e.target.id === 'editModalBackdrop') closeEditModal();
     });
 
-    document.querySelectorAll('[data-linked-change-id]').forEach((sel) => {
-      sel.addEventListener('change', (e) => {
-        const id = Number(sel.dataset.linkedChangeId);
-        const val = e.target.value || null;
-        budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
-          Number(ev.id) === id
-            ? { ...ev, linkedTxId: val, unlinkedManual: !val }
-            : ev
-        );
-        saveBudgetPlannedStorage();
-        renderBudgetPlanner();
-      });
-    });
-
-    document.querySelectorAll('[data-unlink-id]').forEach((btn) => {
+    document.querySelectorAll('[data-revert-pending-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = Number(btn.dataset.unlinkId);
+        const id = Number(btn.dataset.revertPendingId);
         budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
           Number(ev.id) === id
             ? { ...ev, linkedTxId: null, unlinkedManual: true }
@@ -3397,7 +3329,6 @@
     renderBudgetPlanner();
   }
 
-  // 초기 화면 설정
   resetFormStateOnly();
   renderBudgetPlanner();
 
