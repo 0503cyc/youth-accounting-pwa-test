@@ -2449,11 +2449,14 @@
     hideMessage();
   }
 
-    // 날짜 문자열을 로컬 기준 YYYY-MM-DD 로 유지 (UTC 자정 파싱으로 1일 밀림 방지)
+  // 날짜 문자열을 로컬 기준 YYYY-MM-DD 로 유지 (UTC 자정 파싱으로 1일 밀림 방지)
   function toLocalYmdString(rawDate) {
-    if (!rawDate) return '';
+    if (rawDate === null || rawDate === undefined || rawDate === '') return '';
+    if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+      return `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}-${String(rawDate.getDate()).padStart(2, '0')}`;
+    }
     const s = String(rawDate).trim();
-    const m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    const m = s.match(/^(\d{4})\s*[-/.년]\s*(\d{1,2})\s*[-/.월]\s*(\d{1,2})/);
     if (m) {
       return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
     }
@@ -2788,14 +2791,17 @@
   }
 
   function editTransaction(item) {
-    editingRowNumber = item.rowNumber;
+    editingRowNumber = item.rowNumber !== undefined && item.rowNumber !== null ? Number(item.rowNumber) : null;
     entryModalMode = 'transaction';
     plannedTargetMonthKey = null;
     setEntryDateFieldVisible(true);
 
     const isIncome = Number(item.income) > 0;
     changeType(isIncome ? 'income' : 'expense', item.category || '');
-    document.getElementById('date').value = toLocalYmdString(item.date || '');
+    const normalizedDate = toLocalYmdString(item.date || '');
+    document.getElementById('date').value = /^\d{4}-\d{2}-\d{2}$/.test(normalizedDate)
+      ? normalizedDate
+      : toLocalYmdString(new Date());
     document.getElementById('description').value = item.description || '';
     setAmountFieldValue(isIncome ? item.income : item.expense);
 
@@ -2894,15 +2900,23 @@
       return;
     }
 
+    const rawDateInput = String(document.getElementById('date').value || '').trim();
+    const formattedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDateInput)
+      ? rawDateInput
+      : toLocalYmdString(rawDateInput);
     const data = {
       type: currentType,
-      date: toLocalYmdString(document.getElementById('date').value),
+      date: formattedDate,
       category: categoryVal,
       description: descriptionVal,
       amount: rawAmount
     };
     if (!data.date || !data.category || !data.description || !data.amount) {
       showMessage('모든 항목을 입력해 주세요.', 'error');
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+      showMessage('날짜 형식이 올바르지 않습니다. (YYYY-MM-DD)', 'error');
       return;
     }
     if (!Number.isSafeInteger(Number(data.amount)) || Number(data.amount) <= 0) {
@@ -2918,9 +2932,9 @@
     hideMessage();
     try {
       let result;
-      const wasEditing = editingRowNumber !== null;
+      const wasEditing = editingRowNumber !== null && !Number.isNaN(Number(editingRowNumber));
       if (wasEditing) {
-        data.rowNumber = editingRowNumber;
+        data.rowNumber = Number(editingRowNumber);
         result = await apiCall('updateTransaction', data);
         resetFormStateOnly();
       } else {
@@ -2941,10 +2955,15 @@
   }
 
   async function deleteTransaction(item) {
+    const rowNum = Number(item && item.rowNumber);
+    if (!Number.isInteger(rowNum) || rowNum <= 0) {
+      showMessage('삭제할 거래의 행 번호를 확인할 수 없습니다.', 'error');
+      return;
+    }
     const confirmed = confirm(
       '다음 거래를 삭제하시겠습니까?\n\n' +
-      item.date + '\n' + item.category + '\n' + item.description + '\n' +
-      formatMoney(item.income > 0 ? item.income : item.expense)
+      (item.date || '') + '\n' + (item.category || '') + '\n' + (item.description || '') + '\n' +
+      formatMoney(Number(item.income) > 0 ? item.income : item.expense)
     );
     if (!confirmed) return;
     if (!googleAccessToken) {
@@ -2952,8 +2971,8 @@
       return;
     }
     try {
-      const result = await apiCall('deleteTransaction', { rowNumber: item.rowNumber });
-      if (editingRowNumber === item.rowNumber) {
+      const result = await apiCall('deleteTransaction', { rowNumber: rowNum });
+      if (Number(editingRowNumber) === rowNum) {
         resetFormStateOnly();
         closeEntryModal();
       }
