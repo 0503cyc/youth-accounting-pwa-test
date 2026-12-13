@@ -3274,6 +3274,7 @@
   function computeBudgetMonths() {
     const startBalance = budgetState.carryoverBalance ?? BUDGET_OPENING_BALANCE;
     let executedBalance = startBalance;
+    let projectedBalance = startBalance;
 
     const today = new Date();
     const todayKey = `${today.getFullYear()}-${budgetPad(today.getMonth() + 1)}`;
@@ -3365,7 +3366,8 @@
         )
       );
 
-      const netIncludedBalance = executedEnd + pendingNetDelta;
+      const netIncludedBalance = projectedBalance + executedInc - executedExp + pendingNetDelta;
+      projectedBalance = netIncludedBalance;
 
       const allDisplayItems = [
         ...ledgerItems,
