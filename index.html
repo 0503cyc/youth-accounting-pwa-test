@@ -3379,6 +3379,14 @@
       const totalCount = ledgerItems.length + pendingPlannedItems.length;
       const doneCount = ledgerItems.length;
 
+      const monthSupportDelta = pendingPlannedItems.reduce((acc, ev) => {
+        const isSupport = ev.category === '재정지원금' || String(ev.title || '').includes('재정지원금');
+        if (!isSupport) return acc;
+        return ev.type === 'income'
+          ? acc + (Number(ev.planned) || 0)
+          : acc - (Number(ev.planned) || 0);
+      }, 0);
+
       return {
         key,
         year,
@@ -3390,9 +3398,16 @@
         allDisplayItems,
         executedEnd,
         netIncludedBalance,
+        monthSupportDelta,
         totalCount,
         doneCount,
       };
+    });
+
+    let cumulativeSupportDelta = 0;
+    months.forEach((m) => {
+      cumulativeSupportDelta += Number(m.monthSupportDelta) || 0;
+      m.cumulativeSupportDelta = cumulativeSupportDelta;
     });
 
     return { months, todayKey };
@@ -3520,17 +3535,8 @@
             : sum;
         }, 0);
         const remainingSupportBase = 7000000 - totalReceivedSupport;
-
-        // 해당 월 미집행 예정 재정지원금 합계 (수입 예정이면 차감, 지출 예정이면 반영)
-        const pendingSupportScheduled = (m.pendingPlannedItems || []).reduce((acc, ev) => {
-          const isSupport = ev.category === '재정지원금' || String(ev.title || '').includes('재정지원금');
-          if (!isSupport) return acc;
-          return ev.type === 'income'
-            ? acc + (Number(ev.planned) || 0)
-            : acc - (Number(ev.planned) || 0);
-        }, 0);
-
-        const projectedSupportAfterPlanned = remainingSupportBase - pendingSupportScheduled;
+        const cumulativeSupportDelta = Number(m.cumulativeSupportDelta) || 0;
+        const projectedSupportAfterPlanned = remainingSupportBase - cumulativeSupportDelta;
         return `
           <div class="avail-top-box">
             <span class="avail-label">재정지원금</span>
