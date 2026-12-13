@@ -2449,7 +2449,7 @@
     hideMessage();
   }
 
-  // 날짜 문자열을 로컬 기준 YYYY-MM-DD 로 유지 (UTC 자정 파싱으로 1일 밀림 방지)
+  // 날짜 문자열을 로컬 기준 YYYY-MM-DD 로 유지 (UTC 파싱 및 시간대 오차로 1일 밀림 방지)
   function toLocalYmdString(rawDate) {
     if (rawDate === null || rawDate === undefined || rawDate === '') return '';
     if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
@@ -2458,7 +2458,14 @@
     const s = String(rawDate).trim();
     const m = s.match(/^(\d{4})\s*[-/.년]\s*(\d{1,2})\s*[-/.월]\s*(\d{1,2})/);
     if (m) {
-      return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      const year = String(Number(m[1])).padStart(4, '0');
+      const month = String(Number(m[2])).padStart(2, '0');
+      const day = String(Number(m[3])).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    const isoDateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (isoDateOnly) {
+      return `${isoDateOnly[1]}-${isoDateOnly[2]}-${isoDateOnly[3]}`;
     }
     const d = new Date(s);
     if (!Number.isNaN(d.getTime())) {
@@ -2576,7 +2583,7 @@
     const select = document.getElementById('yearFilter');
     const currentValue = select.value || selectedYear;
     const years = [...new Set((allTransactionsData || [])
-      .map(item => String(item.date || '').slice(0, 4))
+      .map(item => toLocalYmdString(item.date).slice(0, 4))
       .filter(year => /^\d{4}$/.test(year)))].sort();
 
     select.innerHTML = '<option value="">전체 연도</option>';
@@ -2670,13 +2677,13 @@
 
     if (selectedYear) {
       visibleRows = visibleRows.filter(item =>
-        String(item.date || '').slice(0, 4) === selectedYear
+        toLocalYmdString(item.date).slice(0, 4) === selectedYear
       );
     }
 
     if (selectedMonth) {
       visibleRows = visibleRows.filter(item =>
-        String(item.date || '').slice(5, 7) === selectedMonth
+        toLocalYmdString(item.date).slice(5, 7) === selectedMonth
       );
     }
 
@@ -2745,7 +2752,7 @@
       badge.textContent = item.category || (isIncome ? '수입' : '지출');
 
       const dateSpan = document.createElement('span');
-      dateSpan.textContent = ' · ' + (item.date || '');
+      dateSpan.textContent = ' · ' + (toLocalYmdString(item.date) || item.date || '');
 
       metaLine.appendChild(badge);
       metaLine.appendChild(dateSpan);
@@ -3112,7 +3119,7 @@
         const isIncome = inc > 0;
         return {
           id: `sheet-row-${item.rowNumber ?? idx + 1}`,
-          date: String(item.date).slice(0, 10),
+          date: toLocalYmdString(item.date),
           type: isIncome ? 'income' : 'expense',
           category: item.category || (isIncome ? '회비' : '행사비'),
           title: item.description || '(적요 없음)',
@@ -3776,34 +3783,55 @@
   }
 
 
-  const BUDGET_PLAN_STORAGE_KEY = 'youth_budget_plan_items_v2';
+  const BUDGET_PLAN_STORAGE_KEY = 'youth_budget_plan_items_v4';
   const BUDGET_PLAN_TX_MAP_KEY = 'youth_budget_plan_tx_map_v1';
   let editingBudgetPlanId = null;
   let activeMultiTxBudgetId = null;
 
   function getDefaultBudgetPlanItems() {
-    const incCats = (formOptions && Array.isArray(formOptions.incomeCategories) && formOptions.incomeCategories.length)
-      ? formOptions.incomeCategories
-      : ['재정지원금', '회비', '수련회 찬조', '캐시백', '통장이자'];
-    const expCats = (formOptions && Array.isArray(formOptions.expenseCategories) && formOptions.expenseCategories.length)
-      ? formOptions.expenseCategories
-      : ['행사비', '선물비', '활동지원비', '물품구입비', '겨울수련회', '여름수련회', '임리더 LT'];
+    const defaultIncome = [
+      { name: '각종행사비', amount: 2000000 },
+      { name: '재정 지원금', amount: 7000000 },
+      { name: '수련회', amount: 3500000 }
+    ];
+    const defaultExpense = [
+      { name: '겨울수련회', amount: 4000000 },
+      { name: '여름수련회', amount: 3500000 },
+      { name: '가을운동회', amount: 500000 },
+      { name: '배드민턴', amount: 450000 },
+      { name: '봄나들이', amount: 350000 },
+      { name: '체육활동', amount: 300000 },
+      { name: '명절', amount: 200000 },
+      { name: '어버이주일', amount: 200000 },
+      { name: '성탄절', amount: 100000 },
+      { name: '성경퀴즈대회', amount: 100000 },
+      { name: '신입생', amount: 150000 },
+      { name: '제자반 수료식', amount: 150000 },
+      { name: '스승의날', amount: 100000 },
+      { name: '생일', amount: 50000 },
+      { name: '세례', amount: 50000 },
+      { name: '임원단 (+임리더LT)', amount: 800000 },
+      { name: '소그룹지원', amount: 750000 },
+      { name: '찬양단', amount: 500000 },
+      { name: '동아리지원', amount: 150000 },
+      { name: '예비비', amount: 100000 }
+    ];
 
     const items = [];
-    incCats.forEach((cat, idx) => {
+    defaultIncome.forEach((entry, idx) => {
       items.push({
-        id: `inc-${idx + 1}-${cat}`,
+        id: `inc-${idx + 1}-${entry.name}`,
         section: 'income',
-        name: cat,
-        amount: cat === '재정지원금' ? 7000000 : 0
+        name: entry.name,
+        amount: entry.amount
       });
     });
-    expCats.forEach((cat, idx) => {
+    defaultExpense.forEach((entry, idx) => {
       items.push({
-        id: `exp-${idx + 1}-${cat}`,
+        id: `exp-${idx + 1}-${entry.name}`,
         section: 'expense',
-        name: cat,
-        amount: 0
+        name: entry.name,
+        amount: entry.amount
       });
     });
     return items;
