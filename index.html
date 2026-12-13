@@ -877,7 +877,7 @@
     }
 
     .bottom-nav-item.active { color: #2864dc; background: #eef4ff; }
-    .bottom-nav-icon { font-size: 22px; line-height: 1.1; }
+    .bottom-nav-icon { display: inline-flex; align-items: center; justify-content: center; height: 22px; line-height: 1; }
 
     .dashboard-card {
       margin: 0 0 13px;
@@ -933,15 +933,78 @@
     .mcard:active { transform: scale(0.98); }
     .mcard.now { border: 2px solid #2563eb; }
     .mcard.deficit { border-color: #fca5a5; background: #fffafa; }
-    .mname { font-size: 15px; font-weight: 700; }
-    .mbal { font-size: clamp(12px, 3.4vw, 14px); font-weight: 700; overflow-wrap: anywhere; }
+    .mname { font-size: 12.5px; font-weight: 700; color: #4b5563; }
+    .mbal { font-size: clamp(14px, 3.9vw, 16.5px); font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
     .mbal-sub {
       display: block;
-      font-size: 10.5px;
-      font-weight: 500;
+      font-size: clamp(11.5px, 3.2vw, 13.5px);
+      font-weight: 700;
       color: #6b7280;
-      margin-top: 1px;
+      margin-top: 2px;
       overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    .mbal-sub.pos, .avail-sub.pos { color: #2563eb !important; }
+    .mbal-sub.neg, .avail-sub.neg { color: #dc2626 !important; }
+
+    .tx-clean-row {
+      padding: 12px 0;
+      border-bottom: 1px dashed #edf0f4;
+    }
+    .tx-clean-row:first-child { padding-top: 2px; }
+    .tx-clean-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .tx-clean-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tx-clean-left {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .tx-clean-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .tx-clean-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.4;
+    }
+    .tx-clean-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tx-clean-badge.inc { background: #dbeafe; color: #1d4ed8; }
+    .tx-clean-badge.exp { background: #fee2e2; color: #b91c1c; }
+    .tx-clean-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .tx-clean-amount {
+      font-size: clamp(13.5px, 3.6vw, 15px);
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .tx-clean-amount.inc { color: #16834a; }
+    .tx-clean-amount.exp { color: #dc4242; }
+    .tx-clean-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     .msub { font-size: 10.5px; color: #9ca3af; margin-top: auto; }
 
@@ -1598,9 +1661,11 @@
 
       <div class="section-title">거래 내역</div>
 
-      <div id="transactions">
-        <div class="status">거래 내역을 불러오는 중입니다.</div>
-      </div>
+      <section class="dashboard-card">
+        <div id="transactions">
+          <div class="status">거래 내역을 불러오는 중입니다.</div>
+        </div>
+      </section>
 
       <button
         type="button"
@@ -1611,9 +1676,9 @@
     </div>
   </section>
 
-  <!-- 3. 월별예산 페이지 -->
+  <!-- 3. 일정 페이지 -->
   <section class="app-page" id="page-dashboard" hidden>
-    <div class="section-title">월별예산</div>
+    <div class="section-title">일정</div>
     <section class="dashboard-card">
       <div id="budgetPlannerMount"></div>
     </section>
@@ -1867,19 +1932,27 @@
   <!-- 월별 예산 내부 팝업 컨테이너 -->
   <div id="budgetModalsMount"></div>
 
-  <!-- 하단 메뉴: 거래 입력 / 거래 내역 / 월별예산 / 예산안 -->
+  <!-- 하단 메뉴: 거래 입력 / 거래 내역 / 일정 / 예산안 -->
   <nav class="bottom-nav" aria-label="주요 메뉴">
     <button type="button" class="bottom-nav-item active" data-page="input" onclick="showPage('input')">
-      <span class="bottom-nav-icon">＋</span><span>거래 입력</span>
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span><span>거래 입력</span>
     </button>
     <button type="button" class="bottom-nav-item" data-page="history" onclick="showPage('history')">
-      <span class="bottom-nav-icon">☷</span><span>거래 내역</span>
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </span><span>거래 내역</span>
     </button>
     <button type="button" class="bottom-nav-item" data-page="dashboard" onclick="showPage('dashboard')">
-      <span class="bottom-nav-icon">▥</span><span>월별예산</span>
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+      </span><span>일정</span>
     </button>
     <button type="button" class="bottom-nav-item" data-page="budget" onclick="showPage('budget')">
-      <span class="bottom-nav-icon">▤</span><span>예산안</span>
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </span><span>예산안</span>
     </button>
   </nav>
 
@@ -2647,62 +2720,70 @@
     }
 
     [...visibleRows].reverse().forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'transaction';
+      const isIncome = Number(item.income) > 0;
+      const row = document.createElement('div');
+      row.className = 'tx-clean-row';
 
-      const top = document.createElement('div');
-      top.className = 'transaction-top';
+      const main = document.createElement('div');
+      main.className = 'tx-clean-main';
 
       const left = document.createElement('div');
-      left.className = 'transaction-left';
+      left.className = 'tx-clean-left';
 
-      const description = document.createElement('div');
-      description.className = 'description';
-      description.textContent = item.description || '(적요 없음)';
+      const titleLine = document.createElement('div');
+      titleLine.className = 'tx-clean-title';
+      titleLine.textContent = item.description || '(적요 없음)';
 
-      const date = document.createElement('div');
-      date.className = 'date';
-      date.textContent = item.date;
+      const metaLine = document.createElement('div');
+      metaLine.className = 'tx-clean-meta';
 
-      left.appendChild(description);
-      left.appendChild(date);
+      const badge = document.createElement('span');
+      badge.className = 'tx-clean-badge ' + (isIncome ? 'inc' : 'exp');
+      badge.textContent = item.category || (isIncome ? '수입' : '지출');
+
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = ' · ' + (item.date || '');
+
+      metaLine.appendChild(badge);
+      metaLine.appendChild(dateSpan);
+
+      left.appendChild(titleLine);
+      left.appendChild(metaLine);
+
+      const right = document.createElement('div');
+      right.className = 'tx-clean-right';
 
       const amountElement = document.createElement('div');
-      amountElement.className = (Number(item.income) > 0 ? 'income' : 'expense') + ' transaction-amount';
-      amountElement.textContent = Number(item.income) > 0
+      amountElement.className = 'tx-clean-amount ' + (isIncome ? 'inc' : 'exp');
+      amountElement.textContent = isIncome
         ? '+' + formatMoney(item.income)
         : '-' + formatMoney(item.expense);
 
-      top.appendChild(left);
-      top.appendChild(amountElement);
-
-      const category = document.createElement('div');
-      category.className = 'category';
-      category.textContent = item.category || '';
-
       const actions = document.createElement('div');
-      actions.className = 'transaction-actions';
+      actions.className = 'tx-clean-actions';
 
       const editButton = document.createElement('button');
       editButton.type = 'button';
-      editButton.className = 'edit-button';
+      editButton.className = 'bp-mini-btn';
       editButton.textContent = '수정';
       editButton.addEventListener('click', () => editTransaction(item));
 
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
-      deleteButton.className = 'delete-button';
+      deleteButton.className = 'bp-mini-del';
       deleteButton.textContent = '삭제';
       deleteButton.addEventListener('click', () => deleteTransaction(item));
 
       actions.appendChild(editButton);
       actions.appendChild(deleteButton);
 
-      card.appendChild(top);
-      card.appendChild(category);
-      card.appendChild(actions);
+      right.appendChild(amountElement);
+      right.appendChild(actions);
 
-      container.appendChild(card);
+      main.appendChild(left);
+      main.appendChild(right);
+      row.appendChild(main);
+      container.appendChild(row);
     });
   }
 
@@ -2973,7 +3054,7 @@
   ];
 
   const budgetWon = (n) => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
-  const budgetFormatNet = (n) => `${n >= 0 ? '+' : '-'}${budgetWon(Math.abs(n))}`;
+  const budgetFormatNet = (n) => `${n < 0 ? '-' : ''}${budgetWon(Math.abs(n))}`;
   const budgetSum = (arr) => arr.reduce((a, b) => a + b, 0);
   const budgetEscapeHtml = (s) =>
     String(s ?? '')
@@ -3310,16 +3391,29 @@
     bindBudgetEvents(months, todayKey, opened);
   }
 
+  function formatNoWonSigned(n) {
+    const val = Math.round(Number(n) || 0);
+    const sign = val < 0 ? '-' : '';
+    return `${sign}${Math.abs(val).toLocaleString('ko-KR')}`;
+  }
+
+  function formatNoWonPlain(n) {
+    const val = Math.round(Number(n) || 0);
+    const sign = val < 0 ? '-' : '';
+    return `${sign}${Math.abs(val).toLocaleString('ko-KR')}`;
+  }
+
   function renderBudgetOverview(months, todayKey) {
     return `
-      <div class="mp-subhead">
-        <h2>월별 예산</h2>
-      </div>
       <div class="grid">
         ${months
           .map((m) => {
             const hasUnexecuted = m.pendingPlannedItems.length > 0;
-            const netParen = hasUnexecuted ? `(${budgetFormatNet(m.netIncludedBalance)})` : '';
+            const projVal = Math.round(Number(m.netIncludedBalance) || 0);
+            const projClass = projVal > 0 ? 'pos' : (projVal < 0 ? 'neg' : '');
+            const netParen = hasUnexecuted
+              ? `<span class="mbal-sub ${projClass}">(${formatNoWonSigned(projVal)})</span>`
+              : '';
 
             return `
               <button
@@ -3329,8 +3423,8 @@
               >
                 <div class="mname">${m.month}월</div>
                 <div class="mbal ${m.executedEnd < 0 ? 'neg' : ''}">
-                  ${budgetWon(m.executedEnd)}
-                  ${netParen ? `<span class="mbal-sub">${netParen}</span>` : ''}
+                  ${formatNoWonPlain(m.executedEnd)}
+                  ${netParen}
                 </div>
                 <div class="msub">${
                   m.totalCount ? `완료 ${m.doneCount}/${m.totalCount}` : '일정 없음'
@@ -3364,7 +3458,11 @@
     const sumNet = sumIncome - sumExpense;
 
     const hasUnexecuted = m.pendingPlannedItems.length > 0;
-    const netParen = hasUnexecuted ? `(${budgetFormatNet(m.netIncludedBalance)})` : '';
+    const detailProjVal = Math.round(Number(m.netIncludedBalance) || 0);
+    const detailProjClass = detailProjVal > 0 ? 'pos' : (detailProjVal < 0 ? 'neg' : '');
+    const netParen = hasUnexecuted
+      ? `<span class="avail-sub ${detailProjClass}">(${budgetFormatNet(detailProjVal)})</span>`
+      : '';
 
     const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
 
@@ -3384,7 +3482,7 @@
         <span class="avail-label">잔액</span>
         <div class="avail-val ${m.executedEnd < 0 ? 'neg' : ''}">
           ${budgetWon(m.executedEnd)}
-          ${netParen ? `<span class="avail-sub">${netParen}</span>` : ''}
+          ${netParen}
         </div>
       </div>
 
@@ -3803,16 +3901,30 @@
     if (!item) return;
     activeMultiTxBudgetId = budgetId;
 
+    const targetType = item.section === 'income' ? 'income' : 'expense';
     const currentSelected = new Set(
       Array.isArray(budgetPlanSelectedTxMap[budgetId]) ? budgetPlanSelectedTxMap[budgetId] : []
     );
 
-    const txs = [...getSelectableLedgerTransactions()].reverse();
-    document.getElementById('budgetMultiTxTitle').textContent = `${item.name} · 실제 지출 선택`;
+    // 다른 예산 항목에서 이미 선택된 거래내역 키 수집
+    const claimedByOtherItems = new Set();
+    Object.entries(budgetPlanSelectedTxMap || {}).forEach(([otherId, keys]) => {
+      if (otherId !== budgetId && Array.isArray(keys)) {
+        keys.forEach(k => claimedByOtherItems.add(k));
+      }
+    });
+
+    const txs = [...getSelectableLedgerTransactions()]
+      .filter(tx => tx.type === targetType)
+      .filter(tx => currentSelected.has(tx.txKey) || !claimedByOtherItems.has(tx.txKey))
+      .reverse();
+
+    const typeLabel = targetType === 'income' ? '수입' : '지출';
+    document.getElementById('budgetMultiTxTitle').textContent = `${item.name} · 실제 ${typeLabel} 선택`;
     const listEl = document.getElementById('budgetMultiTxList');
 
     if (!txs.length) {
-      listEl.innerHTML = '<p class="empty">선택할 거래내역이 없습니다.</p>';
+      listEl.innerHTML = `<p class="empty">선택 가능한 ${typeLabel} 거래내역이 없습니다.</p>`;
     } else {
       listEl.innerHTML = txs.map(tx => {
         const checked = currentSelected.has(tx.txKey) ? 'checked' : '';
