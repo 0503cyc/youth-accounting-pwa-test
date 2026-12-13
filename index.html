@@ -116,6 +116,12 @@
       overflow-wrap: anywhere;
     }
 
+    .remaining-support-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
     .support-sub-row {
       grid-column: 1 / -1;
       display: grid;
@@ -863,8 +869,8 @@
 
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
       border-top: 1px solid #e7ebf1; background: rgba(255,255,255,.97);
       box-shadow: 0 -4px 18px rgba(25,42,70,.07);
       backdrop-filter: blur(12px);
@@ -877,7 +883,7 @@
     }
 
     .bottom-nav-item.active { color: #2864dc; background: #eef4ff; }
-    .bottom-nav-icon { font-size: 22px; line-height: 1.1; }
+    .bottom-nav-icon { font-size: 21px; line-height: 1.1; }
 
     .dashboard-card {
       margin: 0 0 13px;
@@ -1310,6 +1316,101 @@
       background: #fee2e2;
     }
 
+    /* 4번째 페이지: 예산안 (K16:N42 한 블럭 뷰) */
+    .budget-sheet-section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #202b3c;
+      margin: 14px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e5ebf5;
+    }
+    .budget-sheet-section-title:first-child {
+      margin-top: 2px;
+    }
+    .budget-sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px dashed #edf0f4;
+    }
+    .budget-sheet-row:last-child {
+      border-bottom: none;
+    }
+    .budget-sheet-left {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .budget-sheet-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #222;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .budget-sheet-ratio {
+      margin-top: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4b5563;
+      font-variant-numeric: tabular-nums;
+    }
+    .budget-sheet-ratio .actual-val {
+      color: #2864dc;
+      font-weight: 800;
+    }
+    .budget-sheet-ratio .actual-val.over {
+      color: #dc4242;
+    }
+    .budget-sheet-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .budget-sheet-picked {
+      max-width: 112px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #eef4ff;
+      color: #2864dc;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .budget-sheet-plus {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1f2937;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .budget-sheet-plus:active { background: #e2e8f0; }
+    .budget-sheet-clear {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+    }
+
     @media (max-width: 380px) {
       body { padding: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
       .summary { padding: 16px; }
@@ -1437,6 +1538,17 @@
     <section class="dashboard-card">
       <div id="budgetPlannerMount"></div>
     </section>
+  </section>
+
+  <!-- 4. 예산안 페이지 (스프레드시트 K16:N42 연동) -->
+  <section class="app-page" id="page-budget" hidden>
+    <div class="section-title">예산안</div>
+    <section class="dashboard-card">
+      <div id="budgetSheetMount">
+        <div class="status">Google 계정 연결 후 K16:N42 예산안을 불러옵니다.</div>
+      </div>
+    </section>
+    <button type="button" class="refresh-button" onclick="loadBudgetSheetK16N42()">예산안 새로고침</button>
   </section>
 
   <!-- 거래 입력 / 수정 / 일정 추가 팝업 -->
@@ -1608,10 +1720,21 @@
     </div>
   </div>
 
+  <!-- 예산안 거래내역 선택 팝업 (+ 버튼) -->
+  <div class="modal-backdrop" id="budgetTxPickerModal" aria-hidden="true" onclick="if (event.target === this) closeBudgetTxPickerModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="budgetTxPickerTitle">
+      <div class="modal-head has-title">
+        <h3 id="budgetTxPickerTitle">거래내역 선택</h3>
+        <button type="button" class="modal-close" onclick="closeBudgetTxPickerModal()" aria-label="닫기">×</button>
+      </div>
+      <div id="budgetTxPickerList"></div>
+    </div>
+  </div>
+
   <!-- 월별 예산 내부 팝업 컨테이너 -->
   <div id="budgetModalsMount"></div>
 
-  <!-- 하단 메뉴: 거래 입력 / 거래 내역 / 회계 현황 -->
+  <!-- 하단 메뉴: 거래 입력 / 거래 내역 / 회계 현황 / 예산안 -->
   <nav class="bottom-nav" aria-label="주요 메뉴">
     <button type="button" class="bottom-nav-item active" data-page="input" onclick="showPage('input')">
       <span class="bottom-nav-icon">＋</span><span>거래 입력</span>
@@ -1621,6 +1744,9 @@
     </button>
     <button type="button" class="bottom-nav-item" data-page="dashboard" onclick="showPage('dashboard')">
       <span class="bottom-nav-icon">▥</span><span>회계 현황</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-page="budget" onclick="showPage('budget')">
+      <span class="bottom-nav-icon">📋</span><span>예산안</span>
     </button>
   </nav>
 
@@ -1632,12 +1758,43 @@
   const APPS_SCRIPT_API_URL = `https://script.googleapis.com/v1/scripts/${APPS_SCRIPT_DEPLOYMENT_ID}:run`;
   const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
+  // 스프레드시트 K16:N42 직접 조회 시 시트 ID를 입력하면 바로 연동됩니다.
+  const SPREADSHEET_ID = '';
+  const BUDGET_SHEET_NAME = '';
+  const BUDGET_SHEET_RANGE = 'K16:N42';
+
   let googleAccessToken = null;
   let googleTokenExpiresAt = 0;
   let googleTokenClient = null;
   let googleConnectPending = false;
   let silentAuthAttempt = false;
   let googleAuthInitialized = false;
+
+  // [날짜 오류 수정] UTC 변환 없이 순수 'YYYY-MM-DD' 형식 보장
+  function normalizeDateString(value) {
+    if (!value) return '';
+    const str = String(value).trim();
+
+    const exactMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (exactMatch) {
+      return `${exactMatch[1]}-${String(exactMatch[2]).padStart(2, '0')}-${String(exactMatch[3]).padStart(2, '0')}`;
+    }
+
+    const dt = new Date(str);
+    if (!Number.isNaN(dt.getTime())) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const prefixMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    if (prefixMatch) {
+      return `${prefixMatch[1]}-${String(prefixMatch[2]).padStart(2, '0')}-${String(prefixMatch[3]).padStart(2, '0')}`;
+    }
+
+    return str.slice(0, 10);
+  }
 
   function setConnectionStatus(message, connected = false) {
     const status = document.getElementById('connectionStatus');
@@ -1714,7 +1871,8 @@
         try {
           await Promise.all([
             loadFormOptions(),
-            loadTransactions()
+            loadTransactions(),
+            loadBudgetSheetK16N42()
           ]);
 
           setConnectionStatus('회계 자료에 연결되었습니다.', true);
@@ -2002,13 +2160,6 @@
   }
 
   function updateAmountEntryPosition() {
-    const names = {
-      100000: '십만', 10000: '만', 1000: '천', 100: '백',
-      10: '십', 1: '일'
-    };
-    const label = amountEntryPlace === null
-      ? '직접 입력'
-      : (names[amountEntryPlace] || '일') + '의 자리';
     renderAmountInputDisplay();
   }
 
@@ -2180,8 +2331,12 @@
       '<div class="status">불러오는 중입니다.</div>';
     try {
       const data = await apiCall('getTransactions', {});
-      allTransactionsData = data || [];
+      allTransactionsData = (data || []).map(item => ({
+        ...item,
+        date: normalizeDateString(item.date)
+      }));
       displayTransactions(allTransactionsData);
+      renderBudgetSheetK16N42();
     } catch (error) {
       throw error;
     }
@@ -2243,27 +2398,33 @@
     select.value = currentValue;
   }
 
-  function applyLookup() {
-    selectedYear = document.getElementById('yearFilter').value;
-    selectedMonth = document.getElementById('monthFilter').value;
-    selectedCategory = document.getElementById('categoryFilter').value;
-    hasLookupExecuted = true;
-    closeLookupModal();
-    document.getElementById('lookupResultHeading').style.display = 'flex';
-    displayTransactions(allTransactionsData);
-  }
+  function updateRemainingSupportSummary(ledgerRows) {
+    const receivedSupport = (ledgerRows || []).reduce((sum, item) => {
+      return item.category === '재정지원금'
+        ? sum + (Number(item.income) || 0)
+        : sum;
+    }, 0);
+    const remainingSupport = 7000000 - receivedSupport;
 
-  function resetLookup() {
-    selectedYear = '';
-    selectedMonth = '';
-    selectedCategory = '';
-    hasLookupExecuted = false;
-    document.getElementById('lookupResultHeading').style.display = 'none';
-    document.getElementById('monthlySummary').style.display = 'none';
-    document.getElementById('yearFilter').value = '';
-    document.getElementById('monthFilter').value = '';
-    document.getElementById('categoryFilter').value = '';
-    displayTransactions(allTransactionsData);
+    // 회계 현황(월별 예산)에서 미집행 상태인 '재정지원금' 예정 수입 합계 반영
+    const { months } = computeBudgetMonths();
+    const pendingScheduledSupport = months.reduce((sum, m) => {
+      return sum + (m.pendingPlannedItems || []).reduce((s, ev) => {
+        const isSupport = ev.category === '재정지원금' || String(ev.title || '').includes('재정지원금');
+        if (!isSupport) return s;
+        return ev.type === 'income'
+          ? s + (Number(ev.planned) || 0)
+          : s - (Number(ev.planned) || 0);
+      }, 0);
+    }, 0);
+
+    const projectedRemainingSupport = remainingSupport - pendingScheduledSupport;
+    const remainingEl = document.getElementById('remainingSupport');
+    if (remainingEl) {
+      remainingEl.innerHTML = `${formatMoney(remainingSupport)} <span class="remaining-support-sub">(예정 포함 ${formatMoney(projectedRemainingSupport)})</span>`;
+    }
+    document.getElementById('receivedSupport').textContent = formatMoney(receivedSupport);
+    document.getElementById('supportRatio').textContent = (receivedSupport / 7000000 * 100).toFixed(1) + '%';
   }
 
   function displayTransactions(data) {
@@ -2286,17 +2447,8 @@
     document.getElementById('totalIncome').textContent = formatMoney(totalIncome);
     document.getElementById('totalExpense').textContent = formatMoney(totalExpense);
 
-    const receivedSupport = ledgerRows.reduce((sum, item) => {
-      return item.category === '재정지원금'
-        ? sum + (Number(item.income) || 0)
-        : sum;
-    }, 0);
-    const remainingSupport = 7000000 - receivedSupport;
-    document.getElementById('remainingSupport').textContent = formatMoney(remainingSupport);
-    document.getElementById('receivedSupport').textContent = formatMoney(receivedSupport);
-    document.getElementById('supportRatio').textContent = (receivedSupport / 7000000 * 100).toFixed(1) + '%';
-
     syncBudgetWithLedger(ledgerRows);
+    updateRemainingSupportSummary(ledgerRows);
 
     let visibleRows = ledgerRows;
 
@@ -2370,7 +2522,7 @@
 
       const date = document.createElement('div');
       date.className = 'date';
-      date.textContent = item.date;
+      date.textContent = normalizeDateString(item.date);
 
       left.appendChild(description);
       left.appendChild(date);
@@ -2422,7 +2574,7 @@
 
     const isIncome = Number(item.income) > 0;
     changeType(isIncome ? 'income' : 'expense', item.category || '');
-    document.getElementById('date').value = item.date || '';
+    document.getElementById('date').value = normalizeDateString(item.date);
     document.getElementById('description').value = item.description || '';
     setAmountFieldValue(isIncome ? item.income : item.expense);
 
@@ -2521,9 +2673,16 @@
       return;
     }
 
+    // [날짜 오류 수정] UTC 변환 없이 'YYYY-MM-DD' 문자열 그대로 전달
+    const normalizedDate = normalizeDateString(document.getElementById('date').value);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedDate)) {
+      showMessage('날짜를 YYYY-MM-DD 형식으로 선택해 주세요.', 'error');
+      return;
+    }
+
     const data = {
       type: currentType,
-      date: document.getElementById('date').value,
+      date: normalizedDate,
       category: categoryVal,
       description: descriptionVal,
       amount: rawAmount
@@ -2570,7 +2729,7 @@
   async function deleteTransaction(item) {
     const confirmed = confirm(
       '다음 거래를 삭제하시겠습니까?\n\n' +
-      item.date + '\n' + item.category + '\n' + item.description + '\n' +
+      normalizeDateString(item.date) + '\n' + item.category + '\n' + item.description + '\n' +
       formatMoney(item.income > 0 ? item.income : item.expense)
     );
     if (!confirmed) return;
@@ -2629,6 +2788,7 @@
       closeEntryModal();
       closeLookupModal();
       closeBudgetModals();
+      closeBudgetTxPickerModal();
     }
   });
 
@@ -2649,7 +2809,12 @@
   }, { passive: false });
 
   function showPage(page) {
-    const pages = { input: 'page-input', history: 'page-history', dashboard: 'page-dashboard' };
+    const pages = {
+      input: 'page-input',
+      history: 'page-history',
+      dashboard: 'page-dashboard',
+      budget: 'page-budget'
+    };
     Object.entries(pages).forEach(([key, id]) => {
       const element = document.getElementById(id);
       if (element) element.hidden = key !== page;
@@ -2659,6 +2824,12 @@
     });
     if (page === 'dashboard') {
       renderBudgetPlanner();
+    } else if (page === 'budget') {
+      if (googleAccessToken && budgetSheetItems.length === 0) {
+        loadBudgetSheetK16N42();
+      } else {
+        renderBudgetSheetK16N42();
+      }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -2699,6 +2870,8 @@
     try {
       localStorage.setItem(BUDGET_STORAGE_KEY_PLANNED, JSON.stringify(budgetState.plannedEvents));
     } catch {}
+    const ledgerRows = (allTransactionsData || []).filter(item => item.rowNumber !== 4);
+    updateRemainingSupportSummary(ledgerRows);
   }
 
   function normalizeSheetTransactionsToBudgetLedger(rows) {
@@ -2713,7 +2886,7 @@
         const isIncome = inc > 0;
         return {
           id: `sheet-row-${item.rowNumber ?? idx + 1}`,
-          date: String(item.date).slice(0, 10),
+          date: normalizeDateString(item.date),
           type: isIncome ? 'income' : 'expense',
           category: item.category || (isIncome ? '회비' : '행사비'),
           title: item.description || '(적요 없음)',
@@ -3327,6 +3500,255 @@
     ];
     saveBudgetPlannedStorage();
     renderBudgetPlanner();
+  }
+
+  // [4번째 페이지: 예산안 K16:N42 연동 및 거래내역 선택]
+  const BUDGET_SHEET_ASSIGN_KEY = 'youth_budget_k16n42_assign_v1';
+  let budgetSheetItems = [];
+  let budgetSheetAssignments = (() => {
+    try {
+      const raw = localStorage.getItem(BUDGET_SHEET_ASSIGN_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  })();
+
+  function saveBudgetSheetAssignments() {
+    try {
+      localStorage.setItem(BUDGET_SHEET_ASSIGN_KEY, JSON.stringify(budgetSheetAssignments));
+    } catch {}
+  }
+
+  async function fetchSheetRangeK16N42Direct(spreadsheetId, range) {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}`;
+    const res = await fetch(url, {
+      headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.error?.message || '스프레드시트 K16:N42 범위를 불러오지 못했습니다.');
+    }
+    return json.values || [];
+  }
+
+  function parseBudgetSheetK16N42(values) {
+    let section = '지출';
+    const parsed = [];
+
+    (values || []).forEach((row, idx) => {
+      const k = String(row[0] ?? '').trim();
+      const l = String(row[1] ?? '').trim();
+      const m = String(row[2] ?? '').trim();
+      const n = String(row[3] ?? '').trim();
+
+      if (!k && !l && !m && !n) return;
+
+      if (/^수입/.test(k) || /^수입/.test(l)) section = '수입';
+      else if (/^지출/.test(k) || /^지출/.test(l)) section = '지출';
+
+      // 중분류/합계/헤더 제외
+      if (/^(합계|소계|총계)/.test(k) || /^(합계|소계|총계)/.test(l) || /^(합계|소계|총계)/.test(m)) return;
+      if (/^구분$/.test(k) && (/^중분류$/.test(l) || /^기준/.test(m))) return;
+
+      const numericCandidates = [m, n, l, k]
+        .map(v => Number(String(v).replace(/[^\d.-]/g, '')))
+        .filter(num => !Number.isNaN(num) && num > 0);
+
+      if (!numericCandidates.length) return;
+
+      const standardBudget = numericCandidates[0];
+      let title = l || k;
+      if (title === '수입' || title === '지출') {
+        title = l || m || k;
+      }
+      if (!title) return;
+
+      parsed.push({
+        key: `k16n42-row-${16 + idx}`,
+        section,
+        title,
+        budget: standardBudget
+      });
+    });
+
+    return parsed;
+  }
+
+  async function loadBudgetSheetK16N42() {
+    const mount = document.getElementById('budgetSheetMount');
+    if (!googleAccessToken) {
+      if (mount) mount.innerHTML = '<div class="status">Google 계정 연결 후 K16:N42 예산안을 불러옵니다.</div>';
+      return;
+    }
+
+    try {
+      let values = null;
+      if (SPREADSHEET_ID) {
+        const range = BUDGET_SHEET_NAME ? `${BUDGET_SHEET_NAME}!${BUDGET_SHEET_RANGE}` : BUDGET_SHEET_RANGE;
+        values = await fetchSheetRangeK16N42Direct(SPREADSHEET_ID, range);
+      } else {
+        try {
+          const res = await apiCall('getBudgetPlan', { range: BUDGET_SHEET_RANGE });
+          values = Array.isArray(res) ? res : (res?.values || null);
+        } catch {}
+
+        if (!values) {
+          try {
+            const info = await apiCall('getSpreadsheetId', {});
+            const sid = typeof info === 'string' ? info : (info?.spreadsheetId || '');
+            if (sid) {
+              const range = BUDGET_SHEET_NAME ? `${BUDGET_SHEET_NAME}!${BUDGET_SHEET_RANGE}` : BUDGET_SHEET_RANGE;
+              values = await fetchSheetRangeK16N42Direct(sid, range);
+            }
+          } catch {}
+        }
+      }
+
+      if (!values) {
+        budgetSheetItems = [];
+        if (mount) {
+          mount.innerHTML = '<div class="status">코드 상단 SPREADSHEET_ID에 시트 ID를 입력하거나 Apps Script에 getBudgetPlan(K16:N42)을 연결해 주세요.</div>';
+        }
+        return;
+      }
+
+      budgetSheetItems = parseBudgetSheetK16N42(values);
+      renderBudgetSheetK16N42();
+    } catch (error) {
+      if (mount) {
+        mount.innerHTML = `<div class="status">${budgetEscapeHtml(error.message || String(error))}</div>`;
+      }
+    }
+  }
+
+  function renderBudgetSheetK16N42() {
+    const mount = document.getElementById('budgetSheetMount');
+    if (!mount) return;
+
+    if (!budgetSheetItems.length) {
+      mount.innerHTML = '<div class="status">표시할 예산안(K16:N42) 항목이 없습니다.</div>';
+      return;
+    }
+
+    let html = '';
+    ['수입', '지출'].forEach(sec => {
+      const rows = budgetSheetItems.filter(item => item.section === sec);
+      if (!rows.length) return;
+
+      html += `<div class="budget-sheet-section-title">${sec}</div>`;
+      rows.forEach(item => {
+        const assigned = budgetSheetAssignments[item.key];
+        const actual = assigned ? Number(assigned.amount) || 0 : 0;
+        const isOver = actual > item.budget;
+
+        html += `
+          <div class="budget-sheet-row">
+            <div class="budget-sheet-left">
+              <div class="budget-sheet-name">${budgetEscapeHtml(item.title)}</div>
+              <div class="budget-sheet-ratio">
+                <span class="actual-val ${isOver ? 'over' : ''}">${budgetWon(actual)}</span> / ${budgetWon(item.budget)}
+              </div>
+            </div>
+            <div class="budget-sheet-right">
+              ${assigned ? `
+                <span class="budget-sheet-picked" title="${budgetEscapeHtml(assigned.title)}">${budgetEscapeHtml(assigned.title)}</span>
+                <button type="button" class="budget-sheet-clear" onclick="clearBudgetSheetAssignment('${budgetEscapeHtml(item.key)}')" aria-label="해제">✕</button>
+              ` : ''}
+              <button type="button" class="budget-sheet-plus" onclick="openBudgetTxPickerModal('${budgetEscapeHtml(item.key)}')" aria-label="거래 선택">+</button>
+            </div>
+          </div>
+        `;
+      });
+    });
+
+    mount.innerHTML = html;
+  }
+
+  function openBudgetTxPickerModal(budgetKey) {
+    const item = budgetSheetItems.find(x => x.key === budgetKey);
+    if (!item) return;
+
+    const usedTxIds = new Set();
+    Object.entries(budgetSheetAssignments).forEach(([k, val]) => {
+      if (k !== budgetKey && val && val.txId) usedTxIds.add(val.txId);
+    });
+
+    const ledgerRows = (allTransactionsData || [])
+      .filter(tx => tx && tx.rowNumber !== 4)
+      .map((tx, idx) => {
+        const txId = `tx-${tx.rowNumber ?? idx}`;
+        const inc = Number(tx.income) || 0;
+        const exp = Number(tx.expense) || 0;
+        return {
+          txId,
+          date: normalizeDateString(tx.date),
+          category: tx.category || '',
+          title: tx.description || '(적요 없음)',
+          amount: exp > 0 ? exp : inc,
+          type: exp > 0 ? 'expense' : 'income'
+        };
+      })
+      .filter(tx => tx.amount > 0 && !usedTxIds.has(tx.txId))
+      .reverse();
+
+    document.getElementById('budgetTxPickerTitle').textContent = `${item.title} · 거래내역 선택`;
+    const listEl = document.getElementById('budgetTxPickerList');
+
+    if (!ledgerRows.length) {
+      listEl.innerHTML = '<p class="empty">선택 가능한 거래내역이 없습니다.</p>';
+    } else {
+      listEl.innerHTML = ledgerRows.map(tx => `
+        <div class="linked-edit-card">
+          <div class="linked-edit-info">
+            <div class="linked-edit-title">${budgetEscapeHtml(tx.title)}</div>
+            <div class="linked-edit-meta">
+              ${budgetEscapeHtml(tx.date)} · ${budgetEscapeHtml(tx.category)} ·
+              <span class="linked-edit-amount ${tx.type === 'income' ? 'inc' : 'exp'}">${budgetWon(tx.amount)}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="mini-edit-btn"
+            onclick="selectBudgetSheetTx('${budgetEscapeHtml(budgetKey)}', '${budgetEscapeHtml(tx.txId)}')"
+          >선택</button>
+        </div>
+      `).join('');
+    }
+
+    const modal = document.getElementById('budgetTxPickerModal');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeBudgetTxPickerModal() {
+    const modal = document.getElementById('budgetTxPickerModal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function selectBudgetSheetTx(budgetKey, txId) {
+    const ledgerRows = (allTransactionsData || []).filter(tx => tx && tx.rowNumber !== 4);
+    const found = ledgerRows.find((tx, idx) => `tx-${tx.rowNumber ?? idx}` === txId);
+    if (!found) return;
+
+    const inc = Number(found.income) || 0;
+    const exp = Number(found.expense) || 0;
+    budgetSheetAssignments[budgetKey] = {
+      txId,
+      title: found.description || found.category || '거래내역',
+      amount: exp > 0 ? exp : inc
+    };
+    saveBudgetSheetAssignments();
+    closeBudgetTxPickerModal();
+    renderBudgetSheetK16N42();
+  }
+
+  function clearBudgetSheetAssignment(budgetKey) {
+    delete budgetSheetAssignments[budgetKey];
+    saveBudgetSheetAssignments();
+    renderBudgetSheetK16N42();
   }
 
   resetFormStateOnly();
