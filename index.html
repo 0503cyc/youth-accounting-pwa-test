@@ -1134,12 +1134,21 @@
     .chip.active { background: #2563eb; color: #fff; border-color: #2563eb; }
     .empty { color: #9ca3af; font-size: 13px; text-align: center; padding: 18px 8px; }
 
+    .item-table-list {
+      border-top: 1px solid #e6ecf5;
+    }
+
     .item {
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-      background: #fff;
+      border: none;
+      border-bottom: 1px dashed #edf0f4;
+      border-radius: 0;
+      padding: 11px 2px;
+      margin-bottom: 0;
+      background: transparent;
+    }
+
+    .item:last-child {
+      border-bottom: none;
     }
 
     .item-top-row {
@@ -1239,11 +1248,170 @@
       color: #dc2626;
     }
 
+
     .center-add-wrap {
       display: flex;
       justify-content: center;
-      margin-top: 12px;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
     }
+
+    .center-folder-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 50%;
+      background: #f8fafc;
+      color: #1e293b;
+      font: inherit;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .center-folder-btn:active { background: #e2e8f0; transform: scale(0.96); }
+
+    .folder-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-bottom: 14px;
+      border-top: 1px solid #e6ecf5;
+      border-bottom: 1px solid #e6ecf5;
+    }
+
+    .folder-card {
+      border: none;
+      border-bottom: 1px dashed #e2e8f0;
+      border-radius: 0;
+      background: transparent;
+      padding: 11px 2px;
+    }
+
+    .folder-card:last-child {
+      border-bottom: none;
+    }
+
+    .folder-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .folder-card-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .folder-card-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+      overflow-wrap: anywhere;
+    }
+
+    .folder-card-count {
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+
+    .folder-card-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .folder-sum {
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #475569;
+    }
+
+    .folder-sum.pos { color: #2563eb; }
+    .folder-sum.neg { color: #dc2626; }
+
+    .folder-mini-btn {
+      min-height: 26px;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .folder-mini-del {
+      min-height: 26px;
+      padding: 0 7px;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      background: #fff5f5;
+      color: #dc2626;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .folder-items-box {
+      margin-top: 8px;
+      padding-top: 4px;
+      padding-left: 12px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .folder-inner-item {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed #edf0f4;
+      border-radius: 0;
+      padding: 7px 2px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .folder-inner-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .folder-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 11px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .folder-check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+
 
     .center-plus-btn {
       width: 44px;
@@ -3133,6 +3301,7 @@
     hasSyncedSheetLedger: false,
     carryoverBalance: BUDGET_OPENING_BALANCE,
     plannedEvents: loadBudgetPlannedStorage(),
+    folders: loadBudgetFoldersStorage(),
     openKey: null,
     filterMode: 'all',
     editModalOpen: false,
@@ -3177,6 +3346,7 @@
   }
 
   function closeBudgetModals() {
+    closeBudgetFolderModal();
     if (budgetState.editModalOpen) {
       budgetState.editModalOpen = false;
       renderBudgetPlanner();
@@ -3428,7 +3598,7 @@
       : renderBudgetOverview(months, todayKey);
 
     modalsMount.innerHTML = opened
-      ? `${renderBudgetEditLinkedModal(opened)}`
+      ? `${renderBudgetEditLinkedModal(opened)}${renderBudgetFolderModal()}`
       : '';
 
     bindBudgetEvents(months, todayKey, opened);
@@ -3587,60 +3757,205 @@
           : ''
       }
 
-      ${filtered.length === 0 ? `<p class="empty">표시할 일정이 없습니다.</p>` : ''}
-      ${filtered
-        .map((item) => {
+      ${(() => {
+        const monthFolders = (budgetState.folders || []).filter((f) => f.monthKey === m.key);
+        const itemMap = new Map((m.allDisplayItems || []).map((it) => [getBudgetItemKey(it), it]));
+        const claimedKeys = new Set();
+        const fallbackDate = `${m.key}-99`;
+
+        const folderEntries = monthFolders.map((folder, fIdx) => {
+          const keys = Array.isArray(folder.itemKeys) ? folder.itemKeys : [];
+          keys.forEach((k) => claimedKeys.add(k));
+          const allFolderItems = keys.map((k) => itemMap.get(k)).filter(Boolean);
+          const datedItems = allFolderItems.filter((it) => Boolean(it.date));
+          const minDate = datedItems.length > 0
+            ? datedItems.map((it) => it.date).sort((a, b) => a.localeCompare(b))[0]
+            : fallbackDate;
+
+          const visibleFolderItems = allFolderItems.filter((it) => {
+            if (budgetState.filterMode === 'done') return it.done;
+            if (budgetState.filterMode === 'pending') return !it.done;
+            return true;
+          });
+
+          if (budgetState.filterMode !== 'all' && visibleFolderItems.length === 0) {
+            return null;
+          }
+
+          const summaryItems = budgetState.filterMode === 'all' ? allFolderItems : visibleFolderItems;
+          const netSum = budgetSum(summaryItems.map(getBudgetItemSignedAmount));
+          const sumClass = netSum > 0 ? 'pos' : (netSum < 0 ? 'neg' : '');
+          const sumText = netSum === 0 ? '0원' : budgetFormatNet(netSum);
+          const isExpanded = expandedFolderIds.has(folder.id);
+
+          const innerHtml = visibleFolderItems.length === 0
+            ? `<div class="empty" style="padding:8px 4px;">표시할 항목이 없습니다.</div>`
+            : visibleFolderItems.map((it) => {
+                const amt = it.kind === 'ledger' ? it.amount : it.planned;
+                const amtClass = it.type === 'income' ? 'inc' : 'exp';
+                if (it.kind === 'ledger') {
+                  return `
+                    <div class="folder-inner-item">
+                      <div>
+                        <span style="font-weight:700;color:#1f2937;overflow-wrap:anywhere;">${budgetEscapeHtml(it.title)}</span>
+                        ${it.confirmedPlanned ? `<span class="done-badge">완료</span>` : ''}
+                        <div class="imeta" style="margin-top:2px;">
+                          ${Number(it.date.slice(5, 7))}/${Number(it.date.slice(8, 10))} ·
+                          <span class="tag ${it.type}">${budgetEscapeHtml(it.category)}</span>
+                        </div>
+                      </div>
+                      <span class="${amtClass}" style="font-weight:800;white-space:nowrap;">${budgetWon(amt)}</span>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="folder-inner-item">
+                    <div style="min-width:0;flex:1 1 auto;">
+                      <span style="font-weight:700;color:#1f2937;overflow-wrap:anywhere;">${budgetEscapeHtml(it.title)}</span>
+                      <div class="imeta" style="margin-top:2px;">
+                        <span class="tag ${it.type}">${budgetEscapeHtml(it.category)}</span> ·
+                        <span class="${amtClass}">${budgetWon(amt)}</span>
+                      </div>
+                    </div>
+                    <div class="item-top-right">
+                      <select class="match-select" data-match-id="${it.id}" aria-label="거래내역 연결">
+                        <option value="" selected>미집행</option>
+                        ${availableTxOptions
+                          .map((tx) => `<option value="${budgetEscapeHtml(tx.id)}">${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})</option>`)
+                          .join('')}
+                      </select>
+                      <button type="button" class="del-btn" data-del-planned-id="${it.id}" aria-label="삭제">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+          const html = `
+            <div class="item folder-row" data-folder-card="${budgetEscapeHtml(folder.id)}">
+              <div class="folder-card-head" data-toggle-folder="${budgetEscapeHtml(folder.id)}">
+                <div class="folder-card-left">
+                  <span aria-hidden="true">📁</span>
+                  <span class="folder-card-name">${budgetEscapeHtml(folder.name)}</span>
+                  <span class="folder-card-count">(${summaryItems.length}건)</span>
+                </div>
+                <div class="folder-card-right">
+                  <span class="folder-sum ${sumClass}">${sumText}</span>
+                  <button type="button" class="folder-mini-btn" data-edit-folder="${budgetEscapeHtml(folder.id)}">편집</button>
+                  <button type="button" class="folder-mini-del" data-del-folder="${budgetEscapeHtml(folder.id)}">✕</button>
+                </div>
+              </div>
+              ${isExpanded ? `<div class="folder-items-box">${innerHtml}</div>` : ''}
+            </div>
+          `;
+
+          return { sortDate: minDate, order: fIdx, html };
+        }).filter(Boolean);
+
+        const ungroupedFiltered = filtered.filter((item) => !claimedKeys.has(getBudgetItemKey(item)));
+
+        const itemEntries = ungroupedFiltered.map((item, iIdx) => {
           const amtClass = item.type === 'income' ? 'inc' : 'exp';
+          const sortDate = item.date || fallbackDate;
 
           if (item.kind === 'ledger') {
-            return `
+            return {
+              sortDate,
+              order: iIdx,
+              html: `
+                <div class="item">
+                  <div class="item-top-row">
+                    <div class="ititle">
+                      ${budgetEscapeHtml(item.title)}
+                      ${item.confirmedPlanned ? `<span class="done-badge">완료</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="imeta">
+                    ${Number(item.date.slice(5, 7))}/${Number(item.date.slice(8, 10))} ·
+                    <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
+                    <span class="${amtClass}">${budgetWon(item.amount)}</span>
+                  </div>
+                </div>
+              `,
+            };
+          }
+
+          return {
+            sortDate,
+            order: iIdx,
+            html: `
               <div class="item">
                 <div class="item-top-row">
-                  <div class="ititle">
-                    ${budgetEscapeHtml(item.title)}
-                    ${item.confirmedPlanned ? `<span class="done-badge">완료</span>` : ''}
+                  <div class="ititle">${budgetEscapeHtml(item.title)}</div>
+                  <div class="item-top-right">
+                    <select class="match-select" data-match-id="${item.id}" aria-label="거래내역 연결">
+                      <option value="" selected>미집행</option>
+                      ${availableTxOptions
+                        .map(
+                          (tx) => `
+                        <option value="${budgetEscapeHtml(tx.id)}">
+                          ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})
+                        </option>
+                      `
+                        )
+                        .join('')}
+                    </select>
+                    <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
                   </div>
                 </div>
                 <div class="imeta">
-                  ${Number(item.date.slice(5, 7))}/${Number(item.date.slice(8, 10))} ·
                   <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
-                  <span class="${amtClass}">${budgetWon(item.amount)}</span>
+                  <span class="${amtClass}">${budgetWon(item.planned)}</span>
                 </div>
               </div>
-            `;
-          }
+            `,
+          };
+        });
 
-          return `
-            <div class="item">
-              <div class="item-top-row">
-                <div class="ititle">${budgetEscapeHtml(item.title)}</div>
-                <div class="item-top-right">
-                  <select class="match-select" data-match-id="${item.id}" aria-label="거래내역 연결">
-                    <option value="" selected>미집행</option>
-                    ${availableTxOptions
-                      .map(
-                        (tx) => `
-                      <option value="${budgetEscapeHtml(tx.id)}">
-                        ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})
-                      </option>
-                    `
-                      )
-                      .join('')}
-                  </select>
-                  <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
-                </div>
-              </div>
-              <div class="imeta">
-                <span class="tag ${item.type}">${budgetEscapeHtml(item.category)}</span> ·
-                <span class="${amtClass}">${budgetWon(item.planned)}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join('')}
+        const sortedItemHtml = itemEntries
+          .sort((a, b) => {
+            const cmp = a.sortDate.localeCompare(b.sortDate);
+            return cmp !== 0 ? cmp : a.order - b.order;
+          })
+          .map((entry) => entry.html)
+          .join('');
+
+        const folderHtml = folderEntries.map((entry) => entry.html).join('');
+        const combinedHtml = `${folderHtml}${sortedItemHtml}`;
+
+        if (!combinedHtml.trim()) {
+          return `<p class="empty">표시할 일정이 없습니다.</p>`;
+        }
+        return `<div class="item-table-list">${combinedHtml}</div>`;
+      })()}
 
       <div class="center-add-wrap">
         <button type="button" class="center-plus-btn" id="openAddModalBtn" aria-label="일정 추가">+</button>
+        <button type="button" class="center-folder-btn" id="openCreateFolderBtn" aria-label="폴더 추가" title="폴더 추가">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderBudgetFolderModal() {
+    return `
+      <div class="modal-backdrop" id="budgetFolderModal" aria-hidden="true" onclick="if(event.target===this) closeBudgetFolderModal()">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="budgetFolderModalTitle">
+          <div class="modal-head has-title">
+            <h3 id="budgetFolderModalTitle">폴더 추가</h3>
+            <button type="button" class="modal-close" onclick="closeBudgetFolderModal()" aria-label="닫기">×</button>
+          </div>
+          <div class="field" style="margin-bottom:4px;">
+            <label for="budgetFolderNameInput">폴더 이름</label>
+            <input type="text" id="budgetFolderNameInput" placeholder="예: 수련회 준비, 행사 지출" maxlength="60">
+          </div>
+          <div class="label" style="font-weight:700;color:#414b5b;">폴더에 넣을 항목 선택</div>
+          <div id="budgetFolderItemList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="lookup-modal-actions" style="margin-top:8px;">
+            <button type="button" class="lookup-cancel-button" onclick="closeBudgetFolderModal()">취소</button>
+            <button type="button" class="lookup-apply-button" onclick="saveBudgetFolder()">저장</button>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -3689,6 +4004,7 @@
     budgetState.openKey = key;
     budgetState.filterMode = 'all';
     budgetState.editModalOpen = false;
+    expandedFolderIds.clear();
     renderBudgetPlanner();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -3710,6 +4026,35 @@
 
     document.getElementById('openAddModalBtn')?.addEventListener('click', () => {
       openPlannedEntryModal(opened.key, opened.month);
+    });
+
+    document.getElementById('openCreateFolderBtn')?.addEventListener('click', () => {
+      openFolderModal(opened.key, null);
+    });
+
+    document.querySelectorAll('[data-toggle-folder]').forEach((head) => {
+      head.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const fid = head.dataset.toggleFolder;
+        if (!fid) return;
+        if (expandedFolderIds.has(fid)) expandedFolderIds.delete(fid);
+        else expandedFolderIds.add(fid);
+        renderBudgetPlanner();
+      });
+    });
+
+    document.querySelectorAll('[data-edit-folder]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFolderModal(opened.key, btn.dataset.editFolder);
+      });
+    });
+
+    document.querySelectorAll('[data-del-folder]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteBudgetFolder(btn.dataset.delFolder);
+      });
     });
 
     document.getElementById('openEditLinkedModalBtn')?.addEventListener('click', () => {
@@ -3788,6 +4133,215 @@
     ];
     saveBudgetPlannedStorage();
     renderBudgetPlanner();
+  }
+
+
+
+  const BUDGET_STORAGE_KEY_FOLDERS = 'youth_planner_folders_v1';
+  let expandedFolderIds = new Set();
+  let editingFolderId = null;
+  let folderModalMonthKey = null;
+
+  function loadBudgetFoldersStorage() {
+    try {
+      const raw = localStorage.getItem(BUDGET_STORAGE_KEY_FOLDERS);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveBudgetFoldersStorage() {
+    try {
+      localStorage.setItem(BUDGET_STORAGE_KEY_FOLDERS, JSON.stringify(budgetState.folders || []));
+    } catch {}
+  }
+
+  function getBudgetItemKey(item) {
+    return `${item.kind}:${String(item.id)}`;
+  }
+
+  function getBudgetItemSignedAmount(item) {
+    const absAmt = item.kind === 'ledger' ? (Number(item.amount) || 0) : (Number(item.planned) || 0);
+    return item.type === 'income' ? absAmt : -absAmt;
+  }
+
+  function openFolderModal(monthKey, folderId = null) {
+    folderModalMonthKey = monthKey;
+    editingFolderId = folderId || null;
+    const { months } = computeBudgetMonths();
+    const m = months.find((x) => x.key === monthKey);
+    if (!m) return;
+
+    const monthFolders = (budgetState.folders || []).filter((f) => f.monthKey === monthKey);
+    const existingFolder = editingFolderId ? monthFolders.find((f) => f.id === editingFolderId) : null;
+    const currentFolderKeys = new Set(existingFolder ? (existingFolder.itemKeys || []) : []);
+
+    const claimedByOtherFolders = new Set();
+    monthFolders.forEach((f) => {
+      if (!existingFolder || f.id !== existingFolder.id) {
+        (f.itemKeys || []).forEach((k) => claimedByOtherFolders.add(k));
+      }
+    });
+
+    const availableItems = (m.allDisplayItems || []).filter((item) => {
+      const key = getBudgetItemKey(item);
+      return currentFolderKeys.has(key) || !claimedByOtherFolders.has(key);
+    });
+
+    const modalEl = document.getElementById('budgetFolderModal');
+    const titleEl = document.getElementById('budgetFolderModalTitle');
+    const nameInput = document.getElementById('budgetFolderNameInput');
+    const listEl = document.getElementById('budgetFolderItemList');
+    if (!modalEl || !titleEl || !nameInput || !listEl) return;
+
+    titleEl.textContent = existingFolder ? '폴더 수정' : `${m.month}월 폴더 추가`;
+    nameInput.value = existingFolder ? (existingFolder.name || '') : '';
+
+    if (availableItems.length === 0) {
+      listEl.innerHTML = `<p class="empty">추가할 수 있는 항목이 없습니다.</p>`;
+    } else {
+      listEl.innerHTML = availableItems.map((item) => {
+        const key = getBudgetItemKey(item);
+        const checked = currentFolderKeys.has(key) ? 'checked' : '';
+        const amtClass = item.type === 'income' ? 'inc' : 'exp';
+        const displayAmt = item.kind === 'ledger' ? item.amount : item.planned;
+        const statusText = item.kind === 'ledger' ? '완료' : '예정';
+        return `
+          <label class="folder-check-row">
+            <input type="checkbox" value="${budgetEscapeHtml(key)}" ${checked}>
+            <div class="linked-edit-info">
+              <div class="linked-edit-title">${budgetEscapeHtml(item.title)}</div>
+              <div class="linked-edit-meta">
+                ${statusText} · ${budgetEscapeHtml(item.category || '')} ·
+                <span class="linked-edit-amount ${amtClass}">${item.type === 'income' ? '+' : '-'}${budgetWon(displayAmt)}</span>
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    modalEl.classList.add('open');
+    modalEl.setAttribute('aria-hidden', 'false');
+    setTimeout(() => nameInput.focus(), 40);
+  }
+
+  function closeBudgetFolderModal() {
+    const modalEl = document.getElementById('budgetFolderModal');
+    if (!modalEl) return;
+    modalEl.classList.remove('open');
+    modalEl.setAttribute('aria-hidden', 'true');
+    editingFolderId = null;
+    folderModalMonthKey = null;
+  }
+
+  function saveBudgetFolder() {
+    if (!folderModalMonthKey) return;
+    const nameInput = document.getElementById('budgetFolderNameInput');
+    const name = String(nameInput ? nameInput.value : '').trim();
+    if (!name) {
+      alert('폴더 이름을 입력해 주세요.');
+      return;
+    }
+
+    const checkedKeys = Array.from(
+      document.querySelectorAll('#budgetFolderItemList input[type="checkbox"]:checked')
+    ).map((el) => el.value);
+
+    budgetState.folders = budgetState.folders || [];
+    if (editingFolderId) {
+      budgetState.folders = budgetState.folders.map((f) =>
+        f.id === editingFolderId ? { ...f, name, itemKeys: checkedKeys } : f
+      );
+      expandedFolderIds.delete(editingFolderId);
+    } else {
+      const newId = `folder-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      budgetState.folders = [
+        ...budgetState.folders,
+        {
+          id: newId,
+          monthKey: folderModalMonthKey,
+          name,
+          itemKeys: checkedKeys,
+        },
+      ];
+    }
+
+    saveBudgetFoldersStorage();
+    closeBudgetFolderModal();
+    renderBudgetPlanner();
+  }
+
+  function deleteBudgetFolder(folderId) {
+    const folder = (budgetState.folders || []).find((f) => f.id === folderId);
+    if (!folder) return;
+    if (!confirm(`'${folder.name}' 폴더를 삭제하시겠습니까? (폴더 안 항목은 유지됩니다)`)) return;
+    budgetState.folders = (budgetState.folders || []).filter((f) => f.id !== folderId);
+    expandedFolderIds.delete(folderId);
+    saveBudgetFoldersStorage();
+    renderBudgetPlanner();
+  }
+
+  function renderBudgetFoldersSection(m) {
+    const monthFolders = (budgetState.folders || []).filter((f) => f.monthKey === m.key);
+    if (monthFolders.length === 0) return '';
+
+    const itemMap = new Map((m.allDisplayItems || []).map((item) => [getBudgetItemKey(item), item]));
+
+    return `
+      <div class="folder-list-wrap">
+        ${monthFolders.map((folder) => {
+          const keys = Array.isArray(folder.itemKeys) ? folder.itemKeys : [];
+          const folderItems = keys.map((k) => itemMap.get(k)).filter(Boolean);
+          const netSum = budgetSum(folderItems.map(getBudgetItemSignedAmount));
+          const sumClass = netSum > 0 ? 'pos' : (netSum < 0 ? 'neg' : '');
+          const sumText = netSum === 0 ? '0원' : budgetFormatNet(netSum);
+          const isExpanded = expandedFolderIds.has(folder.id);
+
+          return `
+            <div class="folder-card" data-folder-card="${budgetEscapeHtml(folder.id)}">
+              <div class="folder-card-head" data-toggle-folder="${budgetEscapeHtml(folder.id)}">
+                <div class="folder-card-left">
+                  <span aria-hidden="true">📁</span>
+                  <span class="folder-card-name">${budgetEscapeHtml(folder.name)}</span>
+                  <span class="folder-card-count">(${folderItems.length}건)</span>
+                </div>
+                <div class="folder-card-right">
+                  <span class="folder-sum ${sumClass}">${sumText}</span>
+                  <button type="button" class="folder-mini-btn" data-edit-folder="${budgetEscapeHtml(folder.id)}">편집</button>
+                  <button type="button" class="folder-mini-del" data-del-folder="${budgetEscapeHtml(folder.id)}">✕</button>
+                </div>
+              </div>
+              ${
+                isExpanded
+                  ? `
+                    <div class="folder-items-box">
+                      ${
+                        folderItems.length === 0
+                          ? `<div class="empty" style="padding:8px 4px;">폴더에 담긴 항목이 없습니다.</div>`
+                          : folderItems.map((it) => {
+                              const amt = it.kind === 'ledger' ? it.amount : it.planned;
+                              const amtClass = it.type === 'income' ? 'inc' : 'exp';
+                              return `
+                                <div class="folder-inner-item">
+                                  <span style="font-weight:700;color:#1f2937;overflow-wrap:anywhere;">${budgetEscapeHtml(it.title)}</span>
+                                  <span class="${amtClass}" style="font-weight:800;white-space:nowrap;">${it.type === 'income' ? '+' : '-'}${budgetWon(amt)}</span>
+                                </div>
+                              `;
+                            }).join('')
+                      }
+                    </div>
+                  `
+                  : ''
+              }
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
   }
 
 
