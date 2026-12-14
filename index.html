@@ -2453,6 +2453,10 @@
     openAmountModal('bpAmountInput');
   }
 
+  function openAmountModalForEditPlanned() {
+    openAmountModal('editPlannedAmount');
+  }
+
   function openAmountModal(targetInputId = 'amount') {
     amountModalTargetInputId = targetInputId || 'amount';
     const targetEl = document.getElementById(amountModalTargetInputId) || document.getElementById('amount');
@@ -2599,16 +2603,16 @@
     const raw = parseRawNumber(document.getElementById('amountModalInput').value);
     const amount = Number(raw);
     if (!raw || !Number.isSafeInteger(amount) || amount <= 0) {
-      if (amountModalTargetInputId === 'bpAmountInput') {
+      if (amountModalTargetInputId === 'bpAmountInput' || amountModalTargetInputId === 'editPlannedAmount') {
         alert('1원 이상의 금액을 입력해 주세요.');
       } else {
         showMessage('1원 이상의 금액을 입력해 주세요.', 'error');
       }
       return;
     }
-    if (amountModalTargetInputId === 'bpAmountInput') {
-      const bpInput = document.getElementById('bpAmountInput');
-      if (bpInput) bpInput.value = formatCommaNumber(amount);
+    if (amountModalTargetInputId === 'bpAmountInput' || amountModalTargetInputId === 'editPlannedAmount') {
+      const targetInput = document.getElementById(amountModalTargetInputId);
+      if (targetInput) targetInput.value = formatCommaNumber(amount);
     } else {
       setAmountFieldValue(amount);
     }
@@ -3275,6 +3279,29 @@
     } catch {}
   }
 
+  const BUDGET_STORAGE_KEY_FOLDERS = 'youth_planner_folders_v1';
+
+  function loadBudgetFoldersStorage() {
+    try {
+      const raw = localStorage.getItem(BUDGET_STORAGE_KEY_FOLDERS);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveBudgetFoldersStorage() {
+    try {
+      localStorage.setItem(BUDGET_STORAGE_KEY_FOLDERS, JSON.stringify(budgetState.folders || []));
+    } catch {}
+  }
+
+  function renderSimpleFolderIconSvg() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>`;
+  }
+
   function normalizeSheetTransactionsToBudgetLedger(rows) {
     if (!Array.isArray(rows) || rows.length === 0) {
       return structuredClone(BUDGET_INITIAL_LEDGER);
@@ -3347,6 +3374,7 @@
 
   function closeBudgetModals() {
     closeBudgetFolderModal();
+    closeBudgetPlannedEditModal();
     if (budgetState.editModalOpen) {
       budgetState.editModalOpen = false;
       renderBudgetPlanner();
@@ -3598,7 +3626,7 @@
       : renderBudgetOverview(months, todayKey);
 
     modalsMount.innerHTML = opened
-      ? `${renderBudgetEditLinkedModal(opened)}${renderBudgetFolderModal()}`
+      ? `${renderBudgetEditLinkedModal(opened)}${renderBudgetFolderModal()}${renderBudgetPlannedEditModal()}`
       : '';
 
     bindBudgetEvents(months, todayKey, opened);
@@ -3818,13 +3846,8 @@
                       </div>
                     </div>
                     <div class="item-top-right">
-                      <select class="match-select" data-match-id="${it.id}" aria-label="거래내역 연결">
-                        <option value="" selected>미집행</option>
-                        ${availableTxOptions
-                          .map((tx) => `<option value="${budgetEscapeHtml(tx.id)}">${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})</option>`)
-                          .join('')}
-                      </select>
-                      <button type="button" class="del-btn" data-del-planned-id="${it.id}" aria-label="삭제">✕</button>
+                      <button type="button" class="folder-mini-btn" data-edit-planned-id="${it.id}">편집</button>
+                      <button type="button" class="folder-mini-del" data-del-planned-id="${it.id}" aria-label="삭제">✕</button>
                     </div>
                   </div>
                 `;
@@ -3834,7 +3857,7 @@
             <div class="item folder-row" data-folder-card="${budgetEscapeHtml(folder.id)}">
               <div class="folder-card-head" data-toggle-folder="${budgetEscapeHtml(folder.id)}">
                 <div class="folder-card-left">
-                  <span aria-hidden="true">📁</span>
+                  ${renderSimpleFolderIconSvg()}
                   <span class="folder-card-name">${budgetEscapeHtml(folder.name)}</span>
                   <span class="folder-card-count">(${summaryItems.length}건)</span>
                 </div>
@@ -3887,19 +3910,8 @@
                 <div class="item-top-row">
                   <div class="ititle">${budgetEscapeHtml(item.title)}</div>
                   <div class="item-top-right">
-                    <select class="match-select" data-match-id="${item.id}" aria-label="거래내역 연결">
-                      <option value="" selected>미집행</option>
-                      ${availableTxOptions
-                        .map(
-                          (tx) => `
-                        <option value="${budgetEscapeHtml(tx.id)}">
-                          ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})
-                        </option>
-                      `
-                        )
-                        .join('')}
-                    </select>
-                    <button type="button" class="del-btn" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
+                    <button type="button" class="folder-mini-btn" data-edit-planned-id="${item.id}">편집</button>
+                    <button type="button" class="folder-mini-del" data-del-planned-id="${item.id}" aria-label="삭제">✕</button>
                   </div>
                 </div>
                 <div class="imeta">
@@ -3958,6 +3970,121 @@
         </div>
       </div>
     `;
+  }
+
+  let editingPlannedId = null;
+
+  function renderBudgetPlannedEditModal() {
+    return `
+      <div class="modal-backdrop" id="budgetPlannedEditModal" aria-hidden="true" onclick="if(event.target===this) closeBudgetPlannedEditModal()">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="budgetPlannedEditTitle">
+          <div class="modal-head has-title">
+            <h3 id="budgetPlannedEditTitle">일정 편집</h3>
+            <button type="button" class="modal-close" onclick="closeBudgetPlannedEditModal()" aria-label="닫기">×</button>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="editPlannedTitle">항목 내용</label>
+            <input type="text" id="editPlannedTitle" placeholder="예: 수련회 간식비" maxlength="80">
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="editPlannedAmount">금액 (원)</label>
+            <div class="amount-entry-row">
+              <input
+                type="text"
+                id="editPlannedAmount"
+                placeholder="금액을 선택해 주세요."
+                autocomplete="off"
+                readonly
+                onclick="openAmountModalForEditPlanned()"
+                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAmountModalForEditPlanned(); }">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="editPlannedStatus">집행 상태 / 거래내역 연결</label>
+            <select id="editPlannedStatus"></select>
+          </div>
+          <div class="lookup-modal-actions" style="margin-top:8px;">
+            <button type="button" class="lookup-cancel-button" onclick="closeBudgetPlannedEditModal()">취소</button>
+            <button type="button" class="lookup-apply-button" onclick="saveBudgetPlannedEdit()">저장</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function openBudgetPlannedEditModal(plannedId) {
+    const ev = (budgetState.plannedEvents || []).find((x) => Number(x.id) === Number(plannedId));
+    if (!ev) return;
+    editingPlannedId = Number(ev.id);
+
+    const { months } = computeBudgetMonths();
+    const m = months.find((x) => x.key === ev.monthKey);
+
+    const modalEl = document.getElementById('budgetPlannedEditModal');
+    const titleEl = document.getElementById('editPlannedTitle');
+    const amtEl = document.getElementById('editPlannedAmount');
+    const statusEl = document.getElementById('editPlannedStatus');
+    if (!modalEl || !titleEl || !amtEl || !statusEl) return;
+
+    titleEl.value = ev.title || '';
+    const rawAmt = Number(ev.planned) || 0;
+    amtEl.value = rawAmt > 0 ? formatCommaNumber(rawAmt) : '';
+
+    const availableTxs = m
+      ? (m.monthLedger || []).filter((tx) => !m.linkedTxIds.has(tx.id) || tx.id === ev.linkedTxId)
+      : [];
+
+    statusEl.innerHTML = [
+      `<option value="">미집행</option>`,
+      ...availableTxs.map(
+        (tx) => `<option value="${budgetEscapeHtml(tx.id)}">완료 연결: ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})</option>`
+      ),
+    ].join('');
+    statusEl.value = ev.linkedTxId || '';
+
+    modalEl.classList.add('open');
+    modalEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeBudgetPlannedEditModal() {
+    const modalEl = document.getElementById('budgetPlannedEditModal');
+    if (!modalEl) return;
+    modalEl.classList.remove('open');
+    modalEl.setAttribute('aria-hidden', 'true');
+    editingPlannedId = null;
+  }
+
+  function saveBudgetPlannedEdit() {
+    if (editingPlannedId === null) return;
+    const titleVal = String(document.getElementById('editPlannedTitle')?.value || '').trim();
+    const rawAmt = parseRawNumber(document.getElementById('editPlannedAmount')?.value);
+    const amtVal = Number(rawAmt) || 0;
+    const linkedVal = document.getElementById('editPlannedStatus')?.value || null;
+
+    if (!titleVal) {
+      alert('항목 내용을 입력해 주세요.');
+      return;
+    }
+    if (!rawAmt || amtVal <= 0) {
+      alert('1원 이상의 금액을 입력해 주세요.');
+      return;
+    }
+
+    budgetState.plannedEvents = (budgetState.plannedEvents || []).map((ev) =>
+      Number(ev.id) === editingPlannedId
+        ? {
+            ...ev,
+            title: titleVal,
+            planned: amtVal,
+            linkedTxId: linkedVal,
+            unlinkedManual: !linkedVal,
+          }
+        : ev
+    );
+
+    saveBudgetPlannedStorage();
+    closeBudgetPlannedEditModal();
+    renderBudgetPlanner();
   }
 
   function renderBudgetEditLinkedModal(m) {
@@ -4085,6 +4212,13 @@
       });
     });
 
+    document.querySelectorAll('[data-edit-planned-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBudgetPlannedEditModal(Number(btn.dataset.editPlannedId));
+      });
+    });
+
     document.querySelectorAll('[data-del-planned-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = Number(btn.dataset.delPlannedId);
@@ -4137,27 +4271,9 @@
 
 
 
-  const BUDGET_STORAGE_KEY_FOLDERS = 'youth_planner_folders_v1';
   let expandedFolderIds = new Set();
   let editingFolderId = null;
   let folderModalMonthKey = null;
-
-  function loadBudgetFoldersStorage() {
-    try {
-      const raw = localStorage.getItem(BUDGET_STORAGE_KEY_FOLDERS);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveBudgetFoldersStorage() {
-    try {
-      localStorage.setItem(BUDGET_STORAGE_KEY_FOLDERS, JSON.stringify(budgetState.folders || []));
-    } catch {}
-  }
 
   function getBudgetItemKey(item) {
     return `${item.kind}:${String(item.id)}`;
@@ -4305,7 +4421,7 @@
             <div class="folder-card" data-folder-card="${budgetEscapeHtml(folder.id)}">
               <div class="folder-card-head" data-toggle-folder="${budgetEscapeHtml(folder.id)}">
                 <div class="folder-card-left">
-                  <span aria-hidden="true">📁</span>
+                  ${renderSimpleFolderIconSvg()}
                   <span class="folder-card-name">${budgetEscapeHtml(folder.name)}</span>
                   <span class="folder-card-count">(${folderItems.length}건)</span>
                 </div>
