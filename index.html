@@ -144,9 +144,28 @@
     }
 
     .income {
-      color: #16834a;
+      color: #2864dc;
       font-weight: bold;
       margin-top: 7px;
+    }
+
+    .history-open-button {
+      width: 100%;
+      min-height: 48px;
+      padding: 14px;
+      margin: 0 0 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      background: #ffffff;
+      color: #2864dc;
+      font-size: 15.5px;
+      font-weight: bold;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+    }
+
+    .history-open-button:active {
+      background: #f1f5f9;
     }
 
     .expense {
@@ -1732,7 +1751,303 @@
       margin: 0;
     }
 
-</style>
+
+    /* === 회비 관리 페이지 (#page-events) === */
+    #page-events .ev-add-event-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 6px;
+      border: 1px dashed #93b4f5;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #2864dc;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #page-events .ev-folder {
+      background: #ffffff;
+      border: 1px solid #e6ebf2;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    #page-events .ev-folder-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border: 0;
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+    }
+    #page-events .ev-folder-header:hover { background: #fafbfd; }
+    #page-events .ev-folder-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    #page-events .ev-folder-arrow {
+      font-size: 11px;
+      color: #2864dc;
+      width: 14px;
+      flex-shrink: 0;
+    }
+    #page-events .ev-folder-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #page-events .ev-folder-brief {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #2864dc;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    #page-events .ev-folder-body {
+      padding: 0 15px 15px;
+      border-top: 1px solid #f1f5f9;
+    }
+    #page-events .ev-top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 0 10px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    #page-events .ev-action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    #page-events .ev-btn-primary {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #2864dc;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #page-events .ev-btn-secondary {
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid #d5dde8;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #page-events .ev-btn-danger {
+      min-height: 32px;
+      padding: 0 9px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #page-events .ev-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #page-events .ev-summary-cell {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    #page-events .ev-summary-label { font-size: 11.5px; color: #64748b; font-weight: 700; }
+    #page-events .ev-summary-val {
+      margin-top: 3px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #2864dc;
+      font-variant-numeric: tabular-nums;
+    }
+    #page-events .ev-summary-val.warn { color: #dc2626; }
+    #page-events .ev-sub-block {
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid #eef2f6;
+    }
+    #page-events .ev-sub-heading {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      margin: 0 0 8px;
+    }
+    #page-events .ev-tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 2px;
+      border-bottom: 1px dashed #eef2f6;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    #page-events .ev-tier-row:last-child { border-bottom: none; }
+    #page-events .ev-tier-name { font-weight: 800; color: #0f172a; }
+    #page-events .ev-tier-fee { color: #2864dc; font-weight: 700; font-size: 12px; margin-left: 4px; }
+    #page-events .ev-tier-meta { color: #64748b; font-size: 12px; }
+    #page-events .ev-tier-right { text-align: right; font-weight: 800; color: #2864dc; }
+    #page-events .ev-tier-right .unpaid-txt { color: #dc2626; font-size: 11.5px; font-weight: 700; margin-left: 6px; }
+    #page-events .ev-tier-right .done-txt { color: #2864dc; font-size: 11.5px; font-weight: 700; margin-left: 6px; }
+    #page-events .ev-unpaid-line {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #dc2626;
+      font-weight: 700;
+    }
+    #page-events .ev-unpaid-line.done { color: #2864dc; }
+    #page-events .ev-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    #page-events .ev-chip {
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid #dbe2ec;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #page-events .ev-chip.active {
+      background: #2864dc;
+      border-color: #2864dc;
+      color: #ffffff;
+    }
+    #page-events .ev-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 2px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    #page-events .ev-member-row:last-child { border-bottom: none; }
+    #page-events .ev-member-main { min-width: 0; flex: 1 1 auto; }
+    #page-events .ev-member-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #page-events .ev-member-name { font-size: 14px; font-weight: 800; color: #0f172a; }
+    #page-events .ev-tag-tier {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    #page-events .ev-tag-st {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    #page-events .ev-tag-st.unpaid { background: #fee2e2; color: #dc2626; }
+    #page-events .ev-tag-st.partial { background: #fef3c7; color: #b45309; }
+    #page-events .ev-tag-st.paid { background: #dbeafe; color: #2864dc; }
+    #page-events .ev-member-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+    #page-events .ev-member-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    #page-events .ev-member-amt {
+      font-size: 13.5px;
+      font-weight: 800;
+      min-width: 68px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #2864dc;
+    }
+    #page-events .ev-member-amt.unpaid { color: #dc2626; }
+    #page-events .ev-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 14px 6px; margin: 0; }
+
+    /* 회비 팝업 (기존 모달 스타일과 조화) */
+    .ev-modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1400;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.52);
+    }
+    .ev-modal-backdrop.open { display: flex; }
+    .ev-modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+    }
+    .ev-tier-edit-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .ev-tier-edit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #f8fafc;
+      font-size: 13.5px;
+    }
+    .ev-tier-add-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .ev-tier-add-box input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #dce3ee;
+      border-radius: 9px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+  </style>
 </head>
 
 <body>
@@ -1794,12 +2109,30 @@
       거래 입력
     </button>
 
+    <button type="button" class="history-open-button" onclick="showPage('history')">
+      거래내역 조회
+    </button>
+
     <div id="pageMessage" class="message"></div>
   </section>
 
   <!-- 2. 거래 내역 페이지 -->
   <section class="app-page" id="page-history" hidden>
-    <button type="button" class="lookup-open-button" onclick="openLookupModal()">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px;">
+      <button
+        type="button"
+        aria-label="거래내역 조회 나가기"
+        title="나가기"
+        onclick="showPage('input')"
+        style="width:32px;height:32px;min-height:32px;padding:0;border:1px solid #d5dde8;border-radius:8px;background:#ffffff;color:#334155;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <span style="font-size:16px;font-weight:800;color:#202b3c;flex:1 1 auto;">거래내역 조회</span>
+    </div>
+    <button type="button" class="lookup-open-button" style="margin:0 0 16px;" onclick="openLookupModal()">
       조회
     </button>
 
@@ -1850,6 +2183,13 @@
     <section class="dashboard-card">
       <div id="budgetPlannerMount"></div>
     </section>
+  </section>
+
+  <!-- 3.5. 회비 페이지 (일정과 예산안 사이) -->
+  <section class="app-page" id="page-events" hidden>
+    <div class="section-title">회비</div>
+    <div id="eventFeeListMount"></div>
+    <button type="button" class="ev-add-event-btn" id="evAddEventBtn" onclick="if (typeof window.openEventFeeModal === 'function') { window.openEventFeeModal(); } else { openEventFeeModal(); }">+ 새 행사 추가</button>
   </section>
 
   <!-- 4. 예산안 페이지 -->
@@ -2097,25 +2437,135 @@
     </div>
   </div>
 
+  <!-- 행사 생성/수정 팝업 -->
+  <div class="ev-modal-backdrop" id="eventFeeModal" aria-hidden="true" style="z-index:1500;" onclick="if(event.target===this) closeEventFeeModal('eventFeeModal')">
+    <div class="ev-modal-card" role="dialog" aria-modal="true" aria-labelledby="eventFeeModalTitle">
+      <div class="modal-head has-title">
+        <h3 id="eventFeeModalTitle">새 행사 만들기</h3>
+        <button type="button" class="modal-close" onclick="closeEventFeeModal('eventFeeModal')" aria-label="닫기">×</button>
+      </div>
+      <div class="field">
+        <label for="evNameInput">행사명</label>
+        <input type="text" id="evNameInput" placeholder="예: 겨울수련회, 임리더 LT" maxlength="60" onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveEventFee(); }">
+      </div>
+      <div class="field">
+        <label>회비 구분 및 금액 (금액 높은 순 정렬)</label>
+        <div class="ev-tier-edit-list" id="evDraftTiersList"></div>
+        <div class="ev-tier-add-box">
+          <input type="text" id="evNewTierNameInput" placeholder="구분명 (예: 일반)" maxlength="25">
+          <div class="amount-entry-row">
+            <input
+              type="text"
+              id="evNewTierFeeInput"
+              placeholder="금액 (원)"
+              autocomplete="off"
+              readonly
+              onclick="openAmountModalForEventFee('evNewTierFeeInput')"
+              onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAmountModalForEventFee('evNewTierFeeInput'); }">
+          </div>
+          <button type="button" class="ev-btn-secondary" onclick="addEvDraftTier()">추가</button>
+        </div>
+      </div>
+      <div class="lookup-modal-actions">
+        <button type="button" class="lookup-cancel-button" onclick="closeEventFeeModal('eventFeeModal')">취소</button>
+        <button type="button" class="lookup-apply-button" onclick="saveEventFee()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 이름 목록 일괄 추가 팝업 -->
+  <div class="ev-modal-backdrop" id="evRosterModal" aria-hidden="true" onclick="if(event.target===this) closeEventFeeModal('evRosterModal')">
+    <div class="ev-modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head has-title">
+        <h3>이름 목록 일괄 추가</h3>
+        <button type="button" class="modal-close" onclick="closeEventFeeModal('evRosterModal')" aria-label="닫기">×</button>
+      </div>
+      <div class="field">
+        <label for="evRosterTierSelect">적용할 회비 구분</label>
+        <select id="evRosterTierSelect"></select>
+      </div>
+      <div class="field">
+        <label for="evRosterTextarea">이름 목록 (줄바꿈 또는 쉼표로 구분)</label>
+        <textarea id="evRosterTextarea" rows="5" placeholder="김민수&#10;이지은&#10;박준호, 최서연"></textarea>
+      </div>
+      <div class="lookup-modal-actions">
+        <button type="button" class="lookup-cancel-button" onclick="closeEventFeeModal('evRosterModal')">취소</button>
+        <button type="button" class="lookup-apply-button" onclick="addEvRosterNames()">명단 반영</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 개별 인원 입금 입력/수정 팝업 -->
+  <div class="ev-modal-backdrop" id="evMemberModal" aria-hidden="true" onclick="if(event.target===this) closeEventFeeModal('evMemberModal')">
+    <div class="ev-modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head has-title">
+        <h3 id="evMemberModalTitle">회비 입력</h3>
+        <button type="button" class="modal-close" onclick="closeEventFeeModal('evMemberModal')" aria-label="닫기">×</button>
+      </div>
+      <div class="field">
+        <label for="evMemberNameInput">이름</label>
+        <input type="text" id="evMemberNameInput" placeholder="이름 입력" maxlength="30">
+      </div>
+      <div class="field">
+        <label for="evMemberTierSelect">회비 구분</label>
+        <select id="evMemberTierSelect" onchange="onEvMemberTierChange()"></select>
+      </div>
+      <div class="field">
+        <label for="evMemberTargetInput">낼 금액 (원)</label>
+        <div class="amount-entry-row">
+          <input
+            type="text"
+            id="evMemberTargetInput"
+            placeholder="0"
+            autocomplete="off"
+            readonly
+            onclick="openAmountModalForEventFee('evMemberTargetInput')"
+            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAmountModalForEventFee('evMemberTargetInput'); }">
+        </div>
+      </div>
+      <div class="field">
+        <label for="evMemberPaidInput">입금액 (원, 미입금은 0)</label>
+        <div class="amount-entry-row">
+          <input
+            type="text"
+            id="evMemberPaidInput"
+            placeholder="0"
+            autocomplete="off"
+            readonly
+            onclick="openAmountModalForEventFee('evMemberPaidInput')"
+            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAmountModalForEventFee('evMemberPaidInput'); }">
+        </div>
+      </div>
+      <div class="field">
+        <label for="evMemberMemoInput">메모 (선택)</label>
+        <input type="text" id="evMemberMemoInput" placeholder="예: 계좌이체, 현금" maxlength="60">
+      </div>
+      <div class="lookup-modal-actions">
+        <button type="button" class="lookup-cancel-button" onclick="closeEventFeeModal('evMemberModal')">취소</button>
+        <button type="button" class="lookup-apply-button" onclick="saveEvMember()">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 월별 예산 내부 팝업 컨테이너 -->
   <div id="budgetModalsMount"></div>
 
-  <!-- 하단 메뉴: 거래 입력 / 거래 내역 / 일정 / 예산안 -->
+  <!-- 하단 메뉴: 거래 입력 / 일정 / 회비 / 예산안 -->
   <nav class="bottom-nav" aria-label="주요 메뉴">
     <button type="button" class="bottom-nav-item active" data-page="input" onclick="showPage('input')">
       <span class="bottom-nav-icon">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </span><span>거래 입력</span>
     </button>
-    <button type="button" class="bottom-nav-item" data-page="history" onclick="showPage('history')">
-      <span class="bottom-nav-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </span><span>거래 내역</span>
-    </button>
     <button type="button" class="bottom-nav-item" data-page="dashboard" onclick="showPage('dashboard')">
       <span class="bottom-nav-icon">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
       </span><span>일정</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-page="events" onclick="showPage('events')">
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </span><span>회비</span>
     </button>
     <button type="button" class="bottom-nav-item" data-page="budget" onclick="showPage('budget')">
       <span class="bottom-nav-icon">
@@ -2457,6 +2907,14 @@
     openAmountModal('editPlannedAmount');
   }
 
+  function openAmountModalForEventFee(targetInputId) {
+    openAmountModal(targetInputId);
+  }
+
+  function isEventFeeAmountTarget(id) {
+    return id === 'evNewTierFeeInput' || id === 'evMemberTargetInput' || id === 'evMemberPaidInput';
+  }
+
   function openAmountModal(targetInputId = 'amount') {
     amountModalTargetInputId = targetInputId || 'amount';
     const targetEl = document.getElementById(amountModalTargetInputId) || document.getElementById('amount');
@@ -2602,6 +3060,17 @@
   function confirmAmountModal() {
     const raw = parseRawNumber(document.getElementById('amountModalInput').value);
     const amount = Number(raw);
+    if (isEventFeeAmountTarget(amountModalTargetInputId)) {
+      if (!Number.isSafeInteger(amount) || amount < 0) {
+        alert('올바른 금액을 입력해 주세요.');
+        return;
+      }
+      const targetInput = document.getElementById(amountModalTargetInputId);
+      if (targetInput) targetInput.value = amount > 0 ? formatCommaNumber(amount) : '0';
+      amountModalTargetInputId = 'amount';
+      closeAmountModal();
+      return;
+    }
     if (!raw || !Number.isSafeInteger(amount) || amount <= 0) {
       if (amountModalTargetInputId === 'bpAmountInput' || amountModalTargetInputId === 'editPlannedAmount') {
         alert('1원 이상의 금액을 입력해 주세요.');
@@ -3224,17 +3693,21 @@
       input: 'page-input',
       history: 'page-history',
       dashboard: 'page-dashboard',
+      events: 'page-events',
       budget: 'page-budget'
     };
     Object.entries(pages).forEach(([key, id]) => {
       const element = document.getElementById(id);
       if (element) element.hidden = key !== page;
     });
+    const navActivePage = page === 'history' ? 'input' : page;
     document.querySelectorAll('.bottom-nav-item').forEach(button => {
-      button.classList.toggle('active', button.dataset.page === page);
+      button.classList.toggle('active', button.dataset.page === navActivePage);
     });
     if (page === 'dashboard') {
       renderBudgetPlanner();
+    } else if (page === 'events') {
+      renderEventFeePage();
     } else if (page === 'budget') {
       renderBudgetPlanPage();
     }
@@ -4822,6 +5295,7 @@
 
   resetFormStateOnly();
   renderBudgetPlanner();
+  renderEventFeePage();
   renderBudgetPlanPage();
 
   document.getElementById('transactions').innerHTML =
@@ -4831,7 +5305,658 @@
     initializeGoogleAuth();
   });
 
-  if ('serviceWorker' in navigator) {
+
+  // === 회비 관리 페이지 로직 ===
+  const EV_STORAGE_KEY = 'youth_event_fee_folder_v1';
+  let evState = loadEvState();
+  let evOpenEventIds = new Set(); // 기본 닫힘, 한 번 열면 명시적으로 닫기 전까지 유지
+  let evViewState = {};
+  let evEditingEventId = null;
+  let evActiveEventId = null;
+  let evEditingMemberId = null;
+  let evDraftTiers = [];
+
+  function sortEvTiersDesc(tiers) {
+    return [...(tiers || [])].sort((a, b) => (Number(b.fee) || 0) - (Number(a.fee) || 0));
+  }
+
+  function defaultEvState() {
+    return {
+      events: [
+        {
+          id: 'ev-winter',
+          name: '겨울수련회',
+          tiers: sortEvTiersDesc([
+            { id: 't-normal', name: '일반', fee: 30000 },
+            { id: 't-sub', name: '신입/기타', fee: 20000 }
+          ]),
+          members: [
+            { id: 'm1', name: '김민수', tierId: 't-normal', targetFee: 30000, paidAmount: 30000, memo: '이체' },
+            { id: 'm2', name: '이지은', tierId: 't-normal', targetFee: 30000, paidAmount: 0, memo: '' },
+            { id: 'm3', name: '박준호', tierId: 't-sub', targetFee: 20000, paidAmount: 20000, memo: '현금' },
+            { id: 'm4', name: '최서연', tierId: 't-sub', targetFee: 20000, paidAmount: 0, memo: '' },
+            { id: 'm5', name: '정우진', tierId: 't-normal', targetFee: 30000, paidAmount: 15000, memo: '일부' }
+          ]
+        }
+      ]
+    };
+  }
+
+  function loadEvState() {
+    try {
+      const raw = localStorage.getItem(EV_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.events)) {
+          parsed.events.forEach(ev => { ev.tiers = sortEvTiersDesc(ev.tiers || []); });
+          return parsed;
+        }
+      }
+    } catch {}
+    return defaultEvState();
+  }
+
+  function saveEvState() {
+    try {
+      localStorage.setItem(EV_STORAGE_KEY, JSON.stringify(evState));
+    } catch {}
+  }
+
+  function getEvView(eventId) {
+    if (!evViewState[eventId]) {
+      evViewState[eventId] = { tierFilter: 'all', statusFilter: 'all' };
+    }
+    return evViewState[eventId];
+  }
+
+  function evWon(n) {
+    return `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
+  }
+
+  function evParseDigits(v) {
+    return Number(String(v ?? '').replace(/\D/g, '')) || 0;
+  }
+
+  function evEscape(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getEvById(eventId) {
+    return evState.events.find(e => e.id === eventId) || null;
+  }
+
+  function getEvTierById(ev, tierId) {
+    return (ev.tiers || []).find(t => t.id === tierId) || null;
+  }
+
+  function getEvMemberStatus(m) {
+    const paid = Number(m.paidAmount) || 0;
+    const target = Number(m.targetFee) || 0;
+    if (paid <= 0) return 'unpaid';
+    if (target > 0 && paid < target) return 'partial';
+    return 'paid';
+  }
+
+  function toggleEvFolder(eventId) {
+    if (evOpenEventIds.has(eventId)) {
+      evOpenEventIds.delete(eventId);
+    } else {
+      evOpenEventIds.add(eventId);
+    }
+    renderEventFeePage();
+  }
+
+  function renderEventFeePage() {
+    const mount = document.getElementById('eventFeeListMount');
+    if (!mount) return;
+    if (!evState.events.length) {
+      mount.innerHTML = `<p class="ev-empty">등록된 행사가 없습니다. 아래 '+ 새 행사 추가' 버튼을 눌러 만들어 보세요.</p>`;
+      return;
+    }
+
+    mount.innerHTML = evState.events.map(ev => {
+      const isOpen = evOpenEventIds.has(ev.id);
+      const tiers = sortEvTiersDesc(ev.tiers || []);
+      const members = ev.members || [];
+      const vs = getEvView(ev.id);
+
+      const unpaidMembers = members.filter(m => getEvMemberStatus(m) !== 'paid');
+      const paidMembers = members.filter(m => getEvMemberStatus(m) === 'paid');
+      const totalCollected = members.reduce((sum, m) => sum + (Number(m.paidAmount) || 0), 0);
+      const totalUnpaidAmount = unpaidMembers.reduce((sum, m) => {
+        const target = Number(m.targetFee) || 0;
+        const paid = Number(m.paidAmount) || 0;
+        return target > paid ? sum + (target - paid) : sum;
+      }, 0);
+
+      const folderBrief = `${evWon(totalCollected)} · 미입금 ${unpaidMembers.length}명`;
+
+      if (!isOpen) {
+        return `
+          <section class="ev-folder">
+            <button type="button" class="ev-folder-header" onclick="toggleEvFolder('${evEscape(ev.id)}')" aria-expanded="false">
+              <span class="ev-folder-left">
+                <span class="ev-folder-arrow">▶</span>
+                <span class="ev-folder-title">${evEscape(ev.name)}</span>
+              </span>
+              <span class="ev-folder-brief">${evEscape(folderBrief)}</span>
+            </button>
+          </section>
+        `;
+      }
+
+      const tierScopedMembers = vs.tierFilter === 'all'
+        ? members
+        : members.filter(m => m.tierId === vs.tierFilter);
+      const tierScopedUnpaid = tierScopedMembers.filter(m => getEvMemberStatus(m) !== 'paid');
+      const tierScopedPaid = tierScopedMembers.filter(m => getEvMemberStatus(m) === 'paid');
+
+      const filteredMembers = tierScopedMembers.filter(m => {
+        const st = getEvMemberStatus(m);
+        if (vs.statusFilter === 'unpaid') return st !== 'paid';
+        if (vs.statusFilter === 'paid') return st === 'paid';
+        return true;
+      });
+
+      const tierSummaryHtml = tiers.length === 0
+        ? `<p class="ev-empty" style="padding:6px 0;">구분이 없습니다. '수정'에서 구분과 금액을 추가하세요.</p>`
+        : tiers.map(t => {
+            const tMembers = members.filter(m => m.tierId === t.id);
+            const tUnpaid = tMembers.filter(m => getEvMemberStatus(m) !== 'paid');
+            const tCollected = tMembers.reduce((s, m) => s + (Number(m.paidAmount) || 0), 0);
+            return `
+              <div class="ev-tier-row">
+                <div>
+                  <span class="ev-tier-name">${evEscape(t.name)}</span>
+                  <span class="ev-tier-fee">${evWon(t.fee)}</span>
+                  <span class="ev-tier-meta">· ${tMembers.length}명</span>
+                </div>
+                <div class="ev-tier-right">
+                  <span>${evWon(tCollected)}</span>
+                  ${
+                    tMembers.length === 0
+                      ? `<span class="ev-tier-meta" style="margin-left:6px;">명단없음</span>`
+                      : tUnpaid.length === 0
+                        ? `<span class="done-txt">완납</span>`
+                        : `<span class="unpaid-txt">미입금 ${tUnpaid.length}명</span>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <section class="ev-folder">
+          <button type="button" class="ev-folder-header" onclick="toggleEvFolder('${evEscape(ev.id)}')" aria-expanded="true">
+            <span class="ev-folder-left">
+              <span class="ev-folder-arrow">▼</span>
+              <span class="ev-folder-title">${evEscape(ev.name)}</span>
+            </span>
+            <span class="ev-folder-brief">${evEscape(folderBrief)}</span>
+          </button>
+
+          <div class="ev-folder-body">
+            <div class="ev-top-actions">
+              <div class="ev-action-group">
+                <button type="button" class="ev-btn-primary" onclick="openEvMemberModal('${evEscape(ev.id)}')">+ 인원/입금</button>
+                <button type="button" class="ev-btn-secondary" onclick="openEvRosterModal('${evEscape(ev.id)}')">명단 일괄</button>
+              </div>
+              <div class="ev-action-group">
+                <button type="button" class="ev-btn-secondary" onclick="openEventFeeModal('${evEscape(ev.id)}')">수정</button>
+                <button type="button" class="ev-btn-danger" onclick="deleteEventFee('${evEscape(ev.id)}')">삭제</button>
+              </div>
+            </div>
+
+            <div class="ev-summary-strip">
+              <div class="ev-summary-cell">
+                <div class="ev-summary-label">총 모금액</div>
+                <div class="ev-summary-val">${evWon(totalCollected)}</div>
+              </div>
+              <div class="ev-summary-cell">
+                <div class="ev-summary-label">미입금액</div>
+                <div class="ev-summary-val ${totalUnpaidAmount > 0 ? 'warn' : ''}">${evWon(totalUnpaidAmount)}</div>
+              </div>
+              <div class="ev-summary-cell">
+                <div class="ev-summary-label">입금완료 / 전체</div>
+                <div class="ev-summary-val">${paidMembers.length} / ${members.length}명</div>
+              </div>
+              <div class="ev-summary-cell">
+                <div class="ev-summary-label">미입금인원</div>
+                <div class="ev-summary-val ${unpaidMembers.length > 0 ? 'warn' : ''}">${unpaidMembers.length}명</div>
+              </div>
+            </div>
+
+            <div class="ev-sub-block">
+              <div class="ev-sub-heading">구분별 요약</div>
+              ${tierSummaryHtml}
+            </div>
+
+            <div class="ev-sub-block">
+              <div class="ev-sub-heading">미입금 확인</div>
+              ${
+                members.length === 0
+                  ? `<div class="ev-unpaid-line" style="color:#94a3b8;">등록된 인원이 없습니다.</div>`
+                  : unpaidMembers.length === 0
+                    ? `<div class="ev-unpaid-line done">전원 입금 완료</div>`
+                    : `<div class="ev-unpaid-line">${unpaidMembers.map(m => {
+                        const tier = getEvTierById(ev, m.tierId);
+                        const gap = Math.max(0, (Number(m.targetFee) || 0) - (Number(m.paidAmount) || 0));
+                        const prefix = tier ? `[${tier.name}] ` : '';
+                        const suffix = gap > 0 ? `(-${evWon(gap)})` : '';
+                        return `${prefix}${evEscape(m.name)}${suffix}`;
+                      }).join(', ')}</div>`
+              }
+            </div>
+
+            <div class="ev-sub-block">
+              <div class="ev-sub-heading">명단 조회</div>
+              <div class="ev-filter-row">
+                <button type="button" class="ev-chip ${vs.tierFilter === 'all' ? 'active' : ''}" onclick="setEvTierFilter('${evEscape(ev.id)}', 'all')">구분 전체 (${members.length})</button>
+                ${tiers.map(t => {
+                  const cnt = members.filter(m => m.tierId === t.id).length;
+                  return `<button type="button" class="ev-chip ${vs.tierFilter === t.id ? 'active' : ''}" onclick="setEvTierFilter('${evEscape(ev.id)}', '${evEscape(t.id)}')">${evEscape(t.name)} (${cnt})</button>`;
+                }).join('')}
+              </div>
+
+              <div class="ev-filter-row">
+                <button type="button" class="ev-chip ${vs.statusFilter === 'all' ? 'active' : ''}" onclick="setEvStatusFilter('${evEscape(ev.id)}', 'all')">전체 (${tierScopedMembers.length})</button>
+                <button type="button" class="ev-chip ${vs.statusFilter === 'unpaid' ? 'active' : ''}" onclick="setEvStatusFilter('${evEscape(ev.id)}', 'unpaid')">미입금 (${tierScopedUnpaid.length})</button>
+                <button type="button" class="ev-chip ${vs.statusFilter === 'paid' ? 'active' : ''}" onclick="setEvStatusFilter('${evEscape(ev.id)}', 'paid')">입금완료 (${tierScopedPaid.length})</button>
+              </div>
+
+              <div>
+                ${
+                  filteredMembers.length === 0
+                    ? `<p class="ev-empty">표시할 인원이 없습니다.</p>`
+                    : filteredMembers.map(m => {
+                        const st = getEvMemberStatus(m);
+                        const tier = getEvTierById(ev, m.tierId);
+                        const stLabel = st === 'unpaid' ? '미입금' : (st === 'partial' ? '일부' : '완료');
+                        const subParts = [];
+                        if (m.targetFee) subParts.push(`기준 ${evWon(m.targetFee)}`);
+                        if (st === 'partial' && m.targetFee > 0) {
+                          subParts.push(`잔액 ${evWon(m.targetFee - (Number(m.paidAmount) || 0))}`);
+                        }
+                        if (m.memo) subParts.push(m.memo);
+
+                        return `
+                          <div class="ev-member-row">
+                            <div class="ev-member-main">
+                              <div class="ev-member-title">
+                                <span class="ev-member-name">${evEscape(m.name)}</span>
+                                ${tier ? `<span class="ev-tag-tier">${evEscape(tier.name)}</span>` : ''}
+                                <span class="ev-tag-st ${st}">${stLabel}</span>
+                              </div>
+                              ${subParts.length ? `<div class="ev-member-sub">${evEscape(subParts.join(' · '))}</div>` : ''}
+                            </div>
+                            <div class="ev-member-right">
+                              <div class="ev-member-amt ${st === 'paid' ? 'paid' : 'unpaid'}">${evWon(m.paidAmount)}</div>
+                              <button type="button" class="ev-btn-secondary" onclick="openEvMemberModal('${evEscape(ev.id)}', '${evEscape(m.id)}')">수정</button>
+                              <button type="button" class="ev-btn-danger" onclick="deleteEvMember('${evEscape(ev.id)}', '${evEscape(m.id)}')">삭제</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }).join('');
+  }
+
+  function setEvTierFilter(eventId, tierId) {
+    getEvView(eventId).tierFilter = tierId;
+    renderEventFeePage();
+  }
+
+  function setEvStatusFilter(eventId, status) {
+    getEvView(eventId).statusFilter = status;
+    renderEventFeePage();
+  }
+
+  function openEventFeeModalBackdrop(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = 'flex';
+    el.style.zIndex = '1500';
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeEventFeeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = 'none';
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  function openEventFeeModal(eventId = null) {
+    if (!evState || !Array.isArray(evState.events)) {
+      evState = defaultEvState();
+    }
+    evEditingEventId = eventId || null;
+    const titleEl = document.getElementById('eventFeeModalTitle');
+    const nameEl = document.getElementById('evNameInput');
+    const tierNameEl = document.getElementById('evNewTierNameInput');
+    const tierFeeEl = document.getElementById('evNewTierFeeInput');
+    if (tierNameEl) tierNameEl.value = '';
+    if (tierFeeEl) tierFeeEl.value = '';
+
+    if (eventId) {
+      const ev = getEvById(eventId);
+      if (!ev) return;
+      if (titleEl) titleEl.textContent = '행사 및 구분 수정';
+      if (nameEl) nameEl.value = ev.name || '';
+      evDraftTiers = sortEvTiersDesc((ev.tiers || []).map(t => ({ ...t })));
+    } else {
+      if (titleEl) titleEl.textContent = '새 행사 만들기';
+      if (nameEl) nameEl.value = '';
+      evDraftTiers = [];
+    }
+
+    renderEvDraftTiers();
+    openEventFeeModalBackdrop('eventFeeModal');
+    if (nameEl) {
+      setTimeout(() => nameEl.focus(), 30);
+    }
+  }
+
+  function renderEvDraftTiers() {
+    evDraftTiers = sortEvTiersDesc(evDraftTiers);
+    const list = document.getElementById('evDraftTiersList');
+    if (!evDraftTiers.length) {
+      list.innerHTML = `<p class="ev-empty" style="padding:6px;">구분명과 금액을 입력해 추가하세요.</p>`;
+      return;
+    }
+    list.innerHTML = evDraftTiers.map((t, idx) => `
+      <div class="ev-tier-edit-item">
+        <div>
+          <strong>${evEscape(t.name)}</strong>
+          <span style="color:#2864dc;font-weight:700;margin-left:6px;">${evWon(t.fee)}</span>
+        </div>
+        <button type="button" class="ev-btn-danger" onclick="removeEvDraftTier(${idx})">삭제</button>
+      </div>
+    `).join('');
+  }
+
+  function addEvDraftTier() {
+    const nameInput = document.getElementById('evNewTierNameInput');
+    const feeInput = document.getElementById('evNewTierFeeInput');
+    const name = nameInput.value.trim();
+    const fee = evParseDigits(feeInput.value);
+
+    if (!name) {
+      alert('구분명을 입력해 주세요.');
+      nameInput.focus();
+      return;
+    }
+    if (fee <= 0) {
+      alert('금액을 입력해 주세요.');
+      return;
+    }
+
+    evDraftTiers.push({
+      id: 'tier-' + Date.now() + '-' + evDraftTiers.length,
+      name,
+      fee
+    });
+    evDraftTiers = sortEvTiersDesc(evDraftTiers);
+    nameInput.value = '';
+    feeInput.value = '';
+    renderEvDraftTiers();
+    nameInput.focus();
+  }
+
+  function removeEvDraftTier(idx) {
+    evDraftTiers.splice(idx, 1);
+    renderEvDraftTiers();
+  }
+
+  function saveEventFee() {
+    const name = document.getElementById('evNameInput').value.trim();
+    if (!name) {
+      alert('행사명을 입력해 주세요.');
+      return;
+    }
+    const sortedTiers = sortEvTiersDesc(evDraftTiers);
+
+    if (evEditingEventId) {
+      const ev = getEvById(evEditingEventId);
+      if (ev) {
+        ev.name = name;
+        ev.tiers = sortedTiers.map(t => ({ ...t }));
+        (ev.members || []).forEach(m => {
+          const matched = ev.tiers.find(t => t.id === m.tierId);
+          if (matched && (Number(m.paidAmount) || 0) === 0) {
+            m.targetFee = Number(matched.fee) || 0;
+          }
+        });
+      }
+    } else {
+      const newEventId = 'ev-' + Date.now();
+      evState.events.push({
+        id: newEventId,
+        name,
+        tiers: sortedTiers.map(t => ({ ...t })),
+        members: []
+      });
+      evOpenEventIds.add(newEventId);
+    }
+
+    saveEvState();
+    closeEventFeeModal('eventFeeModal');
+    renderEventFeePage();
+  }
+
+  function deleteEventFee(eventId) {
+    const ev = getEvById(eventId);
+    if (!ev) return;
+    if (!confirm(`'${ev.name}' 행사를 삭제할까요?`)) return;
+    evState.events = evState.events.filter(e => e.id !== eventId);
+    evOpenEventIds.delete(eventId);
+    delete evViewState[eventId];
+    saveEvState();
+    renderEventFeePage();
+  }
+
+  function fillEvTierSelect(selectEl, tiers, selectedId = '') {
+    const sorted = sortEvTiersDesc(tiers);
+    if (!sorted.length) {
+      selectEl.innerHTML = `<option value="">구분 없음 (0원)</option>`;
+      return;
+    }
+    selectEl.innerHTML = sorted.map(t =>
+      `<option value="${evEscape(t.id)}">${evEscape(t.name)} (${evWon(t.fee)})</option>`
+    ).join('');
+    if (selectedId && sorted.some(t => t.id === selectedId)) {
+      selectEl.value = selectedId;
+    } else {
+      selectEl.value = sorted[0].id;
+    }
+  }
+
+  function openEvRosterModal(eventId) {
+    const ev = getEvById(eventId);
+    if (!ev) return;
+    evActiveEventId = eventId;
+    fillEvTierSelect(document.getElementById('evRosterTierSelect'), ev.tiers || []);
+    document.getElementById('evRosterTextarea').value = '';
+    openEventFeeModalBackdrop('evRosterModal');
+    setTimeout(() => document.getElementById('evRosterTextarea').focus(), 30);
+  }
+
+  function addEvRosterNames() {
+    const ev = getEvById(evActiveEventId);
+    if (!ev) return;
+    const tierId = document.getElementById('evRosterTierSelect').value || null;
+    const tier = getEvTierById(ev, tierId);
+    const defaultTarget = tier ? (Number(tier.fee) || 0) : 0;
+
+    const names = document.getElementById('evRosterTextarea').value
+      .split(/[\n,]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (!names.length) {
+      alert('이름을 입력해 주세요.');
+      return;
+    }
+
+    const existingSet = new Set((ev.members || []).map(m => m.name));
+    let added = 0;
+    let skipped = 0;
+
+    names.forEach((name, idx) => {
+      if (existingSet.has(name)) {
+        skipped += 1;
+        return;
+      }
+      existingSet.add(name);
+      ev.members.push({
+        id: 'm-' + Date.now() + '-' + idx,
+        name,
+        tierId,
+        targetFee: defaultTarget,
+        paidAmount: 0,
+        memo: ''
+      });
+      added += 1;
+    });
+
+    saveEvState();
+    closeEventFeeModal('evRosterModal');
+    renderEventFeePage();
+    if (skipped > 0) {
+      alert(`${added}명 추가 완료 (중복 ${skipped}명 제외)`);
+    }
+  }
+
+  function openEvMemberModal(eventId, memberId = null) {
+    const ev = getEvById(eventId);
+    if (!ev) return;
+    evActiveEventId = eventId;
+    evEditingMemberId = memberId;
+
+    const titleEl = document.getElementById('evMemberModalTitle');
+    const nameEl = document.getElementById('evMemberNameInput');
+    const tierEl = document.getElementById('evMemberTierSelect');
+    const targetEl = document.getElementById('evMemberTargetInput');
+    const paidEl = document.getElementById('evMemberPaidInput');
+    const memoEl = document.getElementById('evMemberMemoInput');
+
+    if (memberId) {
+      const m = (ev.members || []).find(item => item.id === memberId);
+      if (!m) return;
+      titleEl.textContent = '회비 내역 수정';
+      nameEl.value = m.name;
+      fillEvTierSelect(tierEl, ev.tiers || [], m.tierId || '');
+      targetEl.value = formatCommaNumber(m.targetFee);
+      paidEl.value = formatCommaNumber(m.paidAmount);
+      memoEl.value = m.memo || '';
+    } else {
+      titleEl.textContent = '인원 / 입금 추가';
+      nameEl.value = '';
+      fillEvTierSelect(tierEl, ev.tiers || []);
+      const selectedTier = getEvTierById(ev, tierEl.value);
+      const fee = selectedTier ? (Number(selectedTier.fee) || 0) : 0;
+      targetEl.value = formatCommaNumber(fee);
+      paidEl.value = formatCommaNumber(fee);
+      memoEl.value = '';
+    }
+
+    openEventFeeModalBackdrop('evMemberModal');
+    setTimeout(() => nameEl.focus(), 30);
+  }
+
+  function onEvMemberTierChange() {
+    const ev = getEvById(evActiveEventId);
+    if (!ev) return;
+    const tierId = document.getElementById('evMemberTierSelect').value;
+    const tier = getEvTierById(ev, tierId);
+    const fee = tier ? (Number(tier.fee) || 0) : 0;
+    document.getElementById('evMemberTargetInput').value = formatCommaNumber(fee);
+    if (!evEditingMemberId) {
+      document.getElementById('evMemberPaidInput').value = formatCommaNumber(fee);
+    }
+  }
+
+  function saveEvMember() {
+    const ev = getEvById(evActiveEventId);
+    if (!ev) return;
+
+    const name = document.getElementById('evMemberNameInput').value.trim();
+    const tierId = document.getElementById('evMemberTierSelect').value || null;
+    const targetFee = evParseDigits(document.getElementById('evMemberTargetInput').value);
+    const paidAmount = evParseDigits(document.getElementById('evMemberPaidInput').value);
+    const memo = document.getElementById('evMemberMemoInput').value.trim();
+
+    if (!name) {
+      alert('이름을 입력해 주세요.');
+      return;
+    }
+
+    if (evEditingMemberId) {
+      const m = (ev.members || []).find(item => item.id === evEditingMemberId);
+      if (m) {
+        m.name = name;
+        m.tierId = tierId;
+        m.targetFee = targetFee;
+        m.paidAmount = paidAmount;
+        m.memo = memo;
+      }
+    } else {
+      const existing = (ev.members || []).find(item => item.name === name);
+      if (existing) {
+        existing.tierId = tierId || existing.tierId;
+        if (targetFee > 0) existing.targetFee = targetFee;
+        existing.paidAmount = (Number(existing.paidAmount) || 0) + paidAmount;
+        if (memo) existing.memo = memo;
+      } else {
+        ev.members.push({
+          id: 'm-' + Date.now(),
+          name,
+          tierId,
+          targetFee,
+          paidAmount,
+          memo
+        });
+      }
+    }
+
+    saveEvState();
+    closeEventFeeModal('evMemberModal');
+    renderEventFeePage();
+  }
+
+  function deleteEvMember(eventId, memberId) {
+    const ev = getEvById(eventId);
+    if (!ev) return;
+    const m = (ev.members || []).find(item => item.id === memberId);
+    if (!m) return;
+    if (!confirm(`'${m.name}' 항목을 명단에서 삭제할까요?`)) return;
+    ev.members = (ev.members || []).filter(item => item.id !== memberId);
+    saveEvState();
+    renderEventFeePage();
+  }
+
+  window.openEventFeeModalBackdrop = openEventFeeModalBackdrop;
+  window.closeEventFeeModal = closeEventFeeModal;
+  window.openEventFeeModal = openEventFeeModal;
+  window.saveEventFee = saveEventFee;
+  window.addEvDraftTier = addEvDraftTier;
+  window.removeEvDraftTier = removeEvDraftTier;
+  window.toggleEvFolder = toggleEvFolder;
+
+  renderEventFeePage();
+
+    if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js').catch(error => {
         console.warn('서비스 워커 등록 실패:', error);
