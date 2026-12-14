@@ -699,7 +699,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 1300;
+      z-index: 1700;
       align-items: center;
       justify-content: center;
       padding: 18px;
@@ -925,12 +925,8 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    @media (max-width: 360px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
     }
 
     .mcard {
@@ -938,22 +934,25 @@
       background: #fff;
       border: 1px solid #e5e7eb;
       border-radius: 12px;
-      padding: 10px;
+      padding: 11px 12px;
       cursor: pointer;
       font: inherit;
       color: inherit;
-      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.03);
+      box-shadow: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-height: 86px;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 0;
+      min-height: 94px;
     }
 
-    .mcard:active { transform: scale(0.98); }
-    .mcard.now { border: 2px solid #2563eb; }
-    .mcard.deficit { border-color: #fca5a5; background: #fffafa; }
-    .mname { font-size: 12.5px; font-weight: 700; color: #4b5563; }
-    .mbal { font-size: clamp(14px, 3.9vw, 16.5px); font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .mcard:active { background: #f8fafc; }
+    .mcard.now { border: 1.5px solid #64748b; }
+    .mcard.deficit { border-color: #e5e7eb; background: #fff; }
+    .mname { font-size: 12px; font-weight: 700; color: #64748b; }
+    .mbal { font-size: clamp(14px, 3.8vw, 16px); font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .mbal.pos, .mbal.neg { color: #111827; }
     .mbal-sub {
       display: block;
       font-size: clamp(11.5px, 3.2vw, 13.5px);
@@ -1099,6 +1098,11 @@
     .avail-label { font-size: 12px; color: #6b7280; font-weight: 600; }
     .avail-val { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
     .avail-sub { font-size: 11.5px; color: #6b7280; font-weight: 500; }
+
+    .avail-val { color: #111827; }
+    .avail-val.projected.pos { color: #7c9bcf !important; }
+    .avail-val.projected.neg { color: #c98282 !important; }
+
 
     .filter-sum-box {
       margin-bottom: 10px;
@@ -1995,6 +1999,120 @@
     #page-events .ev-member-amt.unpaid { color: #dc2626; }
     #page-events .ev-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 14px 6px; margin: 0; }
 
+    /* 회비 페이지: 중립 색상 중심, 금액의 부호만 색상으로 구분 */
+    #page-events .ev-add-event-btn {
+      border: 1px solid #d7dee8;
+      background: #fff;
+      color: #334155;
+    }
+    #page-events .ev-folder { border-color: #e5e7eb; border-radius: 12px; }
+    #page-events .ev-folder-arrow,
+    #page-events .ev-folder-brief { color: #64748b; }
+    #page-events .ev-btn-primary {
+      background: #334155;
+      color: #fff;
+    }
+    #page-events .ev-summary-cell { background: #f8fafc; }
+    #page-events .ev-summary-val { color: #334155; }
+    #page-events .ev-summary-val.positive { color: #2563eb; }
+    #page-events .ev-summary-val.negative { color: #dc2626; }
+    #page-events .ev-tier-fee,
+    #page-events .ev-tier-right { color: #2563eb; }
+    #page-events .ev-tier-right .unpaid-txt,
+    #page-events .ev-unpaid-line { color: #64748b; }
+    #page-events .ev-tier-right .done-txt,
+    #page-events .ev-unpaid-line.done { color: #2563eb; }
+    #page-events .ev-summary-val.warn { color: #2563eb; }
+    #page-events .ev-btn-danger { border-color: #d5dde8; color: #64748b; }
+    #eventFeeModal .ev-tier-add-box .ev-btn-primary {
+      min-height: 40px;
+      min-width: 58px;
+      padding: 0 13px;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      background: #334155;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: none;
+    }
+    #eventFeeModal .ev-tier-edit-item .ev-btn-danger {
+      min-height: 32px;
+      min-width: 54px;
+      padding: 0 11px;
+      border: 1px solid #d5dde8;
+      border-radius: 8px;
+      background: #fff;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    #eventFeeModal .ev-tier-add-box .ev-btn-primary:active,
+    #eventFeeModal .ev-tier-edit-item .ev-btn-danger:active { transform: scale(.98); }
+    #page-events .ev-member-amt.unpaid { color: #2563eb; }
+    #page-events .ev-chip.active {
+      background: #334155;
+      border-color: #334155;
+    }
+    #page-events .ev-tag-st { background: #f1f5f9; color: #475569; }
+    #page-events .ev-tag-st.unpaid,
+    #page-events .ev-tag-st.partial,
+    #page-events .ev-tag-st.paid { background: #f1f5f9; color: #475569; }
+    #page-events .ev-member-amt { color: #2563eb; }
+    #page-events .ev-member-amt.unpaid { color: #dc2626; }
+    #page-events .ev-roster-export-btn {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 12px;
+      border: 1px solid #d5dde8;
+      border-radius: 9px;
+      background: #fff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #page-events .ev-roster-preview {
+      min-height: 104px;
+      padding: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 11px;
+      cursor: pointer;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.6;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    #page-events .ev-roster-preview:placeholder-shown {
+      color: #94a3b8;
+    }
+    #page-events .ev-roster-preview:hover,
+    #page-events .ev-roster-preview:focus {
+      outline: none;
+      border-color: #64748b;
+      background: #fff;
+    }
+    #page-events .ev-roster-preview:focus-visible {
+      box-shadow: 0 0 0 3px rgba(100,116,139,.12);
+    }
+    #page-events .ev-roster-hint,
+    .ev-roster-help { margin-top: 5px; color: #64748b; font-size: 12px; }
+    .ev-roster-input-backdrop { z-index: 1600; }
+    .ev-roster-input-card { display: flex; flex-direction: column; gap: 10px; }
+    .ev-roster-large-textarea {
+      width: 100%;
+      min-height: min(52vh, 420px);
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid #d5dde8;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      background: #fff;
+    }
+
     /* 회비 팝업 (기존 모달 스타일과 조화) */
     .ev-modal-backdrop {
       display: none;
@@ -2449,7 +2567,7 @@
         <input type="text" id="evNameInput" placeholder="예: 겨울수련회, 임리더 LT" maxlength="60" onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveEventFee(); }">
       </div>
       <div class="field">
-        <label>회비 구분 및 금액 (금액 높은 순 정렬)</label>
+        <label>회비 구분 및 금액</label>
         <div class="ev-tier-edit-list" id="evDraftTiersList"></div>
         <div class="ev-tier-add-box">
           <input type="text" id="evNewTierNameInput" placeholder="구분명 (예: 일반)" maxlength="25">
@@ -2463,7 +2581,7 @@
               onclick="openAmountModalForEventFee('evNewTierFeeInput')"
               onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAmountModalForEventFee('evNewTierFeeInput'); }">
           </div>
-          <button type="button" class="ev-btn-secondary" onclick="addEvDraftTier()">추가</button>
+          <button type="button" class="ev-btn-primary" onclick="addEvDraftTier()">추가</button>
         </div>
       </div>
       <div class="lookup-modal-actions">
@@ -2477,7 +2595,7 @@
   <div class="ev-modal-backdrop" id="evRosterModal" aria-hidden="true" onclick="if(event.target===this) closeEventFeeModal('evRosterModal')">
     <div class="ev-modal-card" role="dialog" aria-modal="true">
       <div class="modal-head has-title">
-        <h3>이름 목록 일괄 추가</h3>
+        <h3>명단 입력</h3>
         <button type="button" class="modal-close" onclick="closeEventFeeModal('evRosterModal')" aria-label="닫기">×</button>
       </div>
       <div class="field">
@@ -2486,11 +2604,26 @@
       </div>
       <div class="field">
         <label for="evRosterTextarea">이름 목록 (줄바꿈 또는 쉼표로 구분)</label>
-        <textarea id="evRosterTextarea" rows="5" placeholder="김민수&#10;이지은&#10;박준호, 최서연"></textarea>
+        <textarea id="evRosterTextarea" class="ev-roster-preview" rows="4" placeholder="눌러서 이름 목록 입력" readonly onclick="openEvRosterInputModal()"></textarea>
       </div>
       <div class="lookup-modal-actions">
         <button type="button" class="lookup-cancel-button" onclick="closeEventFeeModal('evRosterModal')">취소</button>
-        <button type="button" class="lookup-apply-button" onclick="addEvRosterNames()">명단 반영</button>
+        <button type="button" class="lookup-apply-button" onclick="addEvRosterNames()">명단 입력</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 이름 목록 입력 전용 큰 팝업 -->
+  <div class="ev-modal-backdrop ev-roster-input-backdrop" id="evRosterInputModal" aria-hidden="true" onclick="if(event.target===this) closeEvRosterInputModal()">
+    <div class="ev-modal-card ev-roster-input-card" role="dialog" aria-modal="true" aria-labelledby="evRosterInputTitle">
+      <div class="modal-head has-title">
+        <h3 id="evRosterInputTitle">이름 목록 입력</h3>
+        <button type="button" class="modal-close" onclick="closeEvRosterInputModal()" aria-label="닫기">×</button>
+      </div>
+      <textarea id="evRosterInputPopupTextarea" class="ev-roster-large-textarea" rows="12" placeholder="김민수&#10;이지은&#10;박준호, 최서연"></textarea>
+      <div class="lookup-modal-actions">
+        <button type="button" class="lookup-cancel-button" onclick="closeEvRosterInputModal()">취소</button>
+        <button type="button" class="lookup-apply-button" onclick="saveEvRosterInput()">입력 완료</button>
       </div>
     </div>
   </div>
@@ -2510,7 +2643,7 @@
         <label for="evMemberTierSelect">회비 구분</label>
         <select id="evMemberTierSelect" onchange="onEvMemberTierChange()"></select>
       </div>
-      <div class="field">
+      <div class="field" id="evMemberTargetField" style="display:none;">
         <label for="evMemberTargetInput">낼 금액 (원)</label>
         <div class="amount-entry-row">
           <input
@@ -3528,7 +3661,8 @@
     const descriptionVal = document.getElementById('description').value.trim();
 
     if (entryModalMode === 'planned') {
-      if (!plannedTargetMonthKey || !categoryVal || !descriptionVal || !rawAmount) {
+      const targetMonthKey = plannedTargetMonthKey || budgetState.openKey;
+      if (!targetMonthKey || !categoryVal || !descriptionVal || !rawAmount) {
         showMessage('모든 항목을 입력해 주세요.', 'error');
         return;
       }
@@ -3536,7 +3670,7 @@
         showMessage('금액은 1원 이상의 정수로 입력해 주세요.', 'error');
         return;
       }
-      addBudgetPlannedItem(plannedTargetMonthKey, {
+      addBudgetPlannedItem(targetMonthKey, {
         type: currentType,
         category: categoryVal,
         title: descriptionVal,
@@ -4122,24 +4256,26 @@
       <div class="grid">
         ${months
           .map((m) => {
-            const hasUnexecuted = m.pendingPlannedItems.length > 0;
-            const projVal = Math.round(Number(m.netIncludedBalance) || 0);
-            const projClass = projVal > 0 ? 'pos' : (projVal < 0 ? 'neg' : '');
-            const netParen = hasUnexecuted
-              ? `<span class="mbal-sub ${projClass}">(${formatNoWonSigned(projVal)})</span>`
+            const isCurrentMonth = m.key === todayKey;
+            const isPastMonth = m.key < todayKey;
+            const projectedValue = Math.round(Number(m.netIncludedBalance) || 0);
+            const projectedClass = projectedValue < 0 ? 'neg' : 'pos';
+            const currentBalanceHtml = isCurrentMonth
+              ? `<div class="mbal">${formatNoWonPlain(m.executedEnd)}</div>`
+              : '';
+            const projectedBalanceHtml = !isPastMonth
+              ? `<div class="mbal-sub ${projectedClass}">(${formatNoWonSigned(projectedValue)})</div>`
               : '';
 
             return `
               <button
                 type="button"
-                class="mcard ${m.key === todayKey ? 'now' : ''} ${m.executedEnd < 0 ? 'deficit' : ''}"
+                class="mcard ${isCurrentMonth ? 'now' : ''}"
                 data-open-month="${m.key}"
               >
                 <div class="mname">${m.month}월</div>
-                <div class="mbal ${m.executedEnd < 0 ? 'neg' : ''}">
-                  ${formatNoWonPlain(m.executedEnd)}
-                  ${netParen}
-                </div>
+                ${currentBalanceHtml}
+                ${projectedBalanceHtml}
                 <div class="msub">${
                   m.totalCount ? `완료 ${m.doneCount}/${m.totalCount}` : '일정 없음'
                 }</div>
@@ -4171,12 +4307,18 @@
     );
     const sumNet = sumIncome - sumExpense;
 
-    const hasUnexecuted = m.pendingPlannedItems.length > 0;
     const detailProjVal = Math.round(Number(m.netIncludedBalance) || 0);
-    const detailProjClass = detailProjVal > 0 ? 'pos' : (detailProjVal < 0 ? 'neg' : '');
-    const netParen = hasUnexecuted
-      ? `<span class="avail-sub ${detailProjClass}">(${budgetFormatNet(detailProjVal)})</span>`
-      : '';
+    const detailProjClass = detailProjVal < 0 ? 'neg' : 'pos';
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${budgetPad(today.getMonth() + 1)}`;
+    const isCurrentMonth = m.key === todayKey;
+    const isPastMonth = m.key < todayKey;
+    const balanceLabel = isCurrentMonth ? '현재 잔액' : (isPastMonth ? '잔액' : '예상 잔액');
+    const balanceValueHtml = isPastMonth
+      ? ''
+      : isCurrentMonth
+        ? `<div class="avail-val">${budgetWon(m.executedEnd)}<span class="avail-sub ${detailProjClass}">(예상 ${budgetFormatNet(detailProjVal)})</span></div>`
+        : `<div class="avail-val projected ${detailProjClass}">${budgetFormatNet(detailProjVal)}</div>`;
 
     const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
 
@@ -4192,13 +4334,11 @@
         <button type="button" class="mini-edit-btn" id="openEditLinkedModalBtn">수정</button>
       </div>
 
+      ${!isPastMonth ? `
       <div class="avail-top-box">
-        <span class="avail-label">잔액</span>
-        <div class="avail-val ${m.executedEnd < 0 ? 'neg' : ''}">
-          ${budgetWon(m.executedEnd)}
-          ${netParen}
-        </div>
-      </div>
+        <span class="avail-label">${balanceLabel}</span>
+        ${balanceValueHtml}
+      </div>` : ''}
 
       ${(() => {
         // 누적 수령 재정지원금 기준 남은 재정지원금(7,000,000원 한도) 계산
@@ -4828,7 +4968,11 @@
   }
 
   function saveBudgetFolder() {
-    if (!folderModalMonthKey) return;
+    const targetMonthKey = folderModalMonthKey || budgetState.openKey;
+    if (!targetMonthKey) {
+      alert('폴더를 추가할 월을 확인할 수 없습니다.');
+      return;
+    }
     const nameInput = document.getElementById('budgetFolderNameInput');
     const name = String(nameInput ? nameInput.value : '').trim();
     if (!name) {
@@ -4843,7 +4987,7 @@
     budgetState.folders = budgetState.folders || [];
     if (editingFolderId) {
       budgetState.folders = budgetState.folders.map((f) =>
-        f.id === editingFolderId ? { ...f, name, itemKeys: checkedKeys } : f
+        String(f.id) === String(editingFolderId) ? { ...f, name, itemKeys: checkedKeys } : f
       );
       expandedFolderIds.delete(editingFolderId);
     } else {
@@ -4852,7 +4996,7 @@
         ...budgetState.folders,
         {
           id: newId,
-          monthKey: folderModalMonthKey,
+          monthKey: targetMonthKey,
           name,
           itemKeys: checkedKeys,
         },
@@ -4865,10 +5009,11 @@
   }
 
   function deleteBudgetFolder(folderId) {
-    const folder = (budgetState.folders || []).find((f) => f.id === folderId);
+    const normalizedId = String(folderId ?? '');
+    const folder = (budgetState.folders || []).find((f) => String(f.id) === normalizedId);
     if (!folder) return;
     if (!confirm(`'${folder.name}' 폴더를 삭제하시겠습니까? (폴더 안 항목은 유지됩니다)`)) return;
-    budgetState.folders = (budgetState.folders || []).filter((f) => f.id !== folderId);
+    budgetState.folders = (budgetState.folders || []).filter((f) => String(f.id) !== normalizedId);
     expandedFolderIds.delete(folderId);
     saveBudgetFoldersStorage();
     renderBudgetPlanner();
@@ -5502,7 +5647,7 @@
             <div class="ev-top-actions">
               <div class="ev-action-group">
                 <button type="button" class="ev-btn-primary" onclick="openEvMemberModal('${evEscape(ev.id)}')">+ 인원/입금</button>
-                <button type="button" class="ev-btn-secondary" onclick="openEvRosterModal('${evEscape(ev.id)}')">명단 일괄</button>
+                <button type="button" class="ev-btn-secondary" onclick="openEvRosterModal('${evEscape(ev.id)}')">명단 입력</button>
               </div>
               <div class="ev-action-group">
                 <button type="button" class="ev-btn-secondary" onclick="openEventFeeModal('${evEscape(ev.id)}')">수정</button>
@@ -5513,11 +5658,11 @@
             <div class="ev-summary-strip">
               <div class="ev-summary-cell">
                 <div class="ev-summary-label">총 모금액</div>
-                <div class="ev-summary-val">${evWon(totalCollected)}</div>
+                <div class="ev-summary-val positive">${evWon(totalCollected)}</div>
               </div>
               <div class="ev-summary-cell">
                 <div class="ev-summary-label">미입금액</div>
-                <div class="ev-summary-val ${totalUnpaidAmount > 0 ? 'warn' : ''}">${evWon(totalUnpaidAmount)}</div>
+                <div class="ev-summary-val negative">${evWon(totalUnpaidAmount)}</div>
               </div>
               <div class="ev-summary-cell">
                 <div class="ev-summary-label">입금완료 / 전체</div>
@@ -5525,7 +5670,7 @@
               </div>
               <div class="ev-summary-cell">
                 <div class="ev-summary-label">미입금인원</div>
-                <div class="ev-summary-val ${unpaidMembers.length > 0 ? 'warn' : ''}">${unpaidMembers.length}명</div>
+                <div class="ev-summary-val negative">${unpaidMembers.length}명</div>
               </div>
             </div>
 
@@ -5602,6 +5747,7 @@
                       }).join('')
                 }
               </div>
+              <button type="button" class="ev-roster-export-btn" onclick="copyEvRoster('${evEscape(ev.id)}')">명단 이름 복사</button>
             </div>
           </div>
         </section>
@@ -5623,7 +5769,7 @@
     const el = document.getElementById(id);
     if (!el) return;
     el.style.display = 'flex';
-    el.style.zIndex = '1500';
+    el.style.zIndex = id === 'evRosterInputModal' ? '1600' : '1500';
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
   }
@@ -5671,7 +5817,7 @@
     evDraftTiers = sortEvTiersDesc(evDraftTiers);
     const list = document.getElementById('evDraftTiersList');
     if (!evDraftTiers.length) {
-      list.innerHTML = `<p class="ev-empty" style="padding:6px;">구분명과 금액을 입력해 추가하세요.</p>`;
+      list.innerHTML = ``;
       return;
     }
     list.innerHTML = evDraftTiers.map((t, idx) => `
@@ -5755,12 +5901,16 @@
   }
 
   function deleteEventFee(eventId) {
-    const ev = getEvById(eventId);
-    if (!ev) return;
+    const normalizedId = String(eventId ?? '');
+    const ev = (evState?.events || []).find((item) => String(item.id) === normalizedId);
+    if (!ev) {
+      alert('삭제할 행사를 찾을 수 없습니다.');
+      return;
+    }
     if (!confirm(`'${ev.name}' 행사를 삭제할까요?`)) return;
-    evState.events = evState.events.filter(e => e.id !== eventId);
-    evOpenEventIds.delete(eventId);
-    delete evViewState[eventId];
+    evState.events = (evState.events || []).filter((item) => String(item.id) !== normalizedId);
+    evOpenEventIds.delete(normalizedId);
+    delete evViewState[normalizedId];
     saveEvState();
     renderEventFeePage();
   }
@@ -5787,8 +5937,67 @@
     evActiveEventId = eventId;
     fillEvTierSelect(document.getElementById('evRosterTierSelect'), ev.tiers || []);
     document.getElementById('evRosterTextarea').value = '';
+    document.getElementById('evRosterInputPopupTextarea').value = '';
     openEventFeeModalBackdrop('evRosterModal');
-    setTimeout(() => document.getElementById('evRosterTextarea').focus(), 30);
+  }
+
+  function openEvRosterInputModal() {
+    const preview = document.getElementById('evRosterTextarea');
+    const popupInput = document.getElementById('evRosterInputPopupTextarea');
+    if (!preview || !popupInput) return;
+    popupInput.value = preview.value || '';
+    openEventFeeModalBackdrop('evRosterInputModal');
+    setTimeout(() => popupInput.focus(), 30);
+  }
+
+  function saveEvRosterInput() {
+    const preview = document.getElementById('evRosterTextarea');
+    const popupInput = document.getElementById('evRosterInputPopupTextarea');
+    if (preview && popupInput) preview.value = popupInput.value;
+    closeEventFeeModal('evRosterInputModal');
+  }
+
+  function closeEvRosterInputModal() {
+    closeEventFeeModal('evRosterInputModal');
+  }
+
+  async function copyEvRoster(eventId) {
+    const ev = getEvById(eventId);
+    if (!ev) return;
+    const vs = getEvView(eventId);
+    const names = (ev.members || []).filter(m => {
+      if (vs.tierFilter !== 'all' && m.tierId !== vs.tierFilter) return false;
+      const status = getEvMemberStatus(m);
+      if (vs.statusFilter === 'unpaid' && status === 'paid') return false;
+      if (vs.statusFilter === 'paid' && status !== 'paid') return false;
+      return true;
+    }).map(m => m.name).filter(Boolean);
+    if (!names.length) {
+      alert('복사할 명단이 없습니다.');
+      return;
+    }
+    const text = names.join('\n');
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch (error) {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      const copied = document.execCommand('copy');
+      helper.remove();
+      if (!copied) {
+        alert('명단을 복사하지 못했습니다. 브라우저의 복사 권한을 확인해 주세요.');
+        return;
+      }
+    }
+    alert(`${names.length}명의 이름을 복사했습니다.`);
   }
 
   function addEvRosterNames() {
