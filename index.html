@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#081D4A">
   <meta name="description" content="청년부 수입과 지출을 기록하고 조회하는 회계 앱">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,6 +34,11 @@
 
     button, a, select, input, .mcard, .transaction, .item, .bottom-nav-item {
       touch-action: manipulation;
+    }
+
+    /* iOS Safari 입력창 자동 확대 방지: 모든 폼 입력 요소의 글자 크기를 16px로 유지 */
+    input, textarea, select {
+      font-size: 16px !important;
     }
 
     .container {
@@ -2712,6 +2717,16 @@
 </div>
 
 <script>
+  // 모바일 브라우저의 핀치 줌 및 제스처 확대 차단
+  (function preventPageZoom() {
+    const blockGesture = (event) => event.preventDefault();
+    document.addEventListener('gesturestart', blockGesture, { passive: false });
+    document.addEventListener('gesturechange', blockGesture, { passive: false });
+    document.addEventListener('gestureend', blockGesture, { passive: false });
+    document.addEventListener('touchmove', (event) => {
+      if (event.touches && event.touches.length > 1) event.preventDefault();
+    }, { passive: false });
+  })();
   const GOOGLE_CLIENT_ID = '45075698310-fiufd6d85ppjdifkigt7br8ehvteiosg.apps.googleusercontent.com';
   const APPS_SCRIPT_DEPLOYMENT_ID = 'AKfycbyUPmdow4c7Onssh8Az08eq5nX8x6c9SKOxNvQCdXyY7kTWVqGp_2n44WSa7m9dvJKw';
   const APPS_SCRIPT_API_URL = `https://script.googleapis.com/v1/scripts/${APPS_SCRIPT_DEPLOYMENT_ID}:run`;
