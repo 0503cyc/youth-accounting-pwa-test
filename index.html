@@ -4068,7 +4068,7 @@
     let bestScore = 0;
 
     monthLedger.forEach((tx) => {
-      if (alreadyClaimedTxIds.has(String(tx.id))) return;
+      if (alreadyClaimedTxIds.has(tx.id)) return;
       if (tx.type && tx.type !== evType) return;
 
       const titleScore = computeSimilarityScore(evTitle, tx.title || '');
@@ -4108,8 +4108,7 @@
       const key = `${year}-${budgetPad(month)}`;
 
       const monthLedger = budgetState.ledger.filter((t) => String(t.date || '').startsWith(key));
-      // 거래 ID는 select.value를 거치면 문자열이 되므로 모든 비교 키를 문자열로 통일한다.
-      const monthLedgerMap = new Map(monthLedger.map((tx) => [String(tx.id), tx]));
+      const monthLedgerMap = new Map(monthLedger.map((tx) => [tx.id, tx]));
       const monthPlannedRaw = budgetState.plannedEvents.filter((e) => e.monthKey === key);
 
       const linkedPlannedMap = new Map();
@@ -4117,12 +4116,11 @@
 
       monthPlannedRaw.forEach((ev) => {
         if (ev.unlinkedManual) return;
-        const linkedId = ev.linkedTxId == null ? '' : String(ev.linkedTxId);
-        if (linkedId && monthLedgerMap.has(linkedId) && !linkedTxIds.has(linkedId)) {
-          const tx = monthLedgerMap.get(linkedId);
+        if (ev.linkedTxId && monthLedgerMap.has(ev.linkedTxId) && !linkedTxIds.has(ev.linkedTxId)) {
+          const tx = monthLedgerMap.get(ev.linkedTxId);
           if (!ev.type || !tx.type || ev.type === tx.type) {
-            linkedPlannedMap.set(ev.id, linkedId);
-            linkedTxIds.add(linkedId);
+            linkedPlannedMap.set(ev.id, ev.linkedTxId);
+            linkedTxIds.add(ev.linkedTxId);
           }
         }
       });
@@ -4131,15 +4129,15 @@
         if (linkedPlannedMap.has(ev.id) || ev.unlinkedManual) return;
         const matched = findBestAutoMatchedTx(ev, monthLedger, linkedTxIds);
         if (matched) {
-          linkedPlannedMap.set(ev.id, String(matched.id));
-          linkedTxIds.add(String(matched.id));
+          linkedPlannedMap.set(ev.id, matched.id);
+          linkedTxIds.add(matched.id);
         }
       });
 
       const confirmedPlannedItems = monthPlannedRaw
         .filter((ev) => linkedPlannedMap.has(ev.id))
         .map((ev) => {
-          const tx = monthLedgerMap.get(String(linkedPlannedMap.get(ev.id)));
+          const tx = monthLedgerMap.get(linkedPlannedMap.get(ev.id));
           return {
             ...ev,
             kind: 'planned',
@@ -4160,7 +4158,7 @@
         }));
 
       const ledgerItems = monthLedger.map((tx) => {
-        const matchedPlanned = confirmedPlannedItems.find((cp) => cp.matchedTx && String(cp.matchedTx.id) === String(tx.id)) || null;
+        const matchedPlanned = confirmedPlannedItems.find((cp) => cp.matchedTx && cp.matchedTx.id === tx.id) || null;
         return {
           id: tx.id,
           kind: 'ledger',
@@ -4339,7 +4337,7 @@
         ? `<div class="avail-val">${budgetWon(m.executedEnd)}<span class="avail-sub ${detailProjClass}">(예상 ${budgetFormatNet(detailProjVal)})</span></div>`
         : `<div class="avail-val projected ${detailProjClass}">${budgetFormatNet(detailProjVal)}</div>`;
 
-    const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(String(tx.id)));
+    const availableTxOptions = m.monthLedger.filter((tx) => !m.linkedTxIds.has(tx.id));
 
     return `
       <div class="dhead">
@@ -4662,13 +4660,15 @@
     const rawAmt = Number(ev.planned) || 0;
     amtEl.value = rawAmt > 0 ? formatCommaNumber(rawAmt) : '';
 
+    // 일정과 이미 연결(자동/수동)된 거래내역은 제외하고 미연결 거래내역만 표시
+    const allLinkedTxIds = new Set();
+    months.forEach((monthObj) => {
+      if (monthObj && monthObj.linkedTxIds) {
+        monthObj.linkedTxIds.forEach((id) => allLinkedTxIds.add(id));
+      }
+    });
     const availableTxs = m
-      ? (m.monthLedger || []).filter((tx) => {
-          const txId = String(tx.id);
-          const currentLinkedId = ev.linkedTxId == null ? '' : String(ev.linkedTxId);
-          // 다른 일정에 이미 연결된 거래는 제외하고, 현재 편집 중인 일정의 연결만 유지한다.
-          return !m.linkedTxIds.has(txId) || txId === currentLinkedId;
-        })
+      ? (m.monthLedger || []).filter((tx) => !allLinkedTxIds.has(tx.id))
       : [];
 
     statusEl.innerHTML = [
