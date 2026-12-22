@@ -4660,15 +4660,24 @@
     const rawAmt = Number(ev.planned) || 0;
     amtEl.value = rawAmt > 0 ? formatCommaNumber(rawAmt) : '';
 
-    // 일정과 이미 연결(자동/수동)된 거래내역은 제외하고 미연결 거래내역만 표시
+    // 다른 일정과 이미 연결(자동/수동)된 거래내역은 제외하고, 현재 항목과 같은 구분(수입/지출)의 미연결 거래내역만 표시
     const allLinkedTxIds = new Set();
     months.forEach((monthObj) => {
       if (monthObj && monthObj.linkedTxIds) {
         monthObj.linkedTxIds.forEach((id) => allLinkedTxIds.add(id));
       }
     });
+    (budgetState.plannedEvents || []).forEach((item) => {
+      if (item && item.linkedTxId && !item.unlinkedManual && Number(item.id) !== Number(ev.id)) {
+        allLinkedTxIds.add(item.linkedTxId);
+      }
+    });
     const availableTxs = m
-      ? (m.monthLedger || []).filter((tx) => !allLinkedTxIds.has(tx.id))
+      ? (m.monthLedger || []).filter((tx) => {
+          const sameType = !ev.type || !tx.type || tx.type === ev.type;
+          const isCurrentLinked = Boolean(ev.linkedTxId && tx.id === ev.linkedTxId);
+          return sameType && (isCurrentLinked || !allLinkedTxIds.has(tx.id));
+        })
       : [];
 
     statusEl.innerHTML = [
