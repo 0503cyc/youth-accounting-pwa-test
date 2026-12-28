@@ -3316,17 +3316,21 @@
     select.appendChild(defaultOption);
 
     const fallbackCategories = currentType === 'income'
-      ? ['이월금', '재정지원금', '회비', '수련회 찬조', '기타 찬조', '기타 지원금', '캐시백', '통장이자']
-      : ['행사비', '선물비', '활동지원비', '물품구입비', '겨울수련회', '여름수련회', '임리더 LT'];
+      ? DEFAULT_INCOME_CATEGORIES
+      : DEFAULT_EXPENSE_CATEGORIES;
 
     const loadedCategories = formOptions
       ? (currentType === 'income' ? formOptions.incomeCategories : formOptions.expenseCategories) || []
       : [];
-    // 수입 항목은 스프레드시트 K5:K12의 8개 항목을 기본 목록으로 보장하고,
-    // 서버에서 추가 항목을 반환하는 경우에도 중복 없이 뒤에 반영한다.
+
     const categories = currentType === 'income'
       ? [...new Set([...fallbackCategories, ...loadedCategories])]
-      : (formOptions ? loadedCategories : fallbackCategories);
+      : [...new Set([...(formOptions ? loadedCategories : []), ...fallbackCategories])];
+
+    const normalizedSelected = String(selectedCat || '').trim();
+    if (normalizedSelected && !categories.includes(normalizedSelected)) {
+      categories.push(normalizedSelected);
+    }
 
     categories.forEach(category => {
       const option = document.createElement('option');
@@ -3335,7 +3339,7 @@
       select.appendChild(option);
     });
 
-    select.value = selectedCat;
+    select.value = normalizedSelected;
   }
 
   async function loadFormOptions() {
@@ -3404,11 +3408,11 @@
     const currentValue = select.value || selectedCategory;
     select.innerHTML = '<option value="">전체 항목</option>';
 
-    if (!formOptions) return;
-
     const categories = [
-      ...(formOptions.incomeCategories || []),
-      ...(formOptions.expenseCategories || [])
+      ...DEFAULT_INCOME_CATEGORIES,
+      ...((formOptions && formOptions.incomeCategories) || []),
+      ...DEFAULT_EXPENSE_CATEGORIES,
+      ...((formOptions && formOptions.expenseCategories) || [])
     ];
 
     [...new Set(categories)].forEach(category => {
@@ -4679,22 +4683,40 @@
     const rawAmt = Number(ev.planned) || 0;
     amtEl.value = rawAmt > 0 ? formatCommaNumber(rawAmt) : '';
 
+    const currentLinkedId = ev.unlinkedManual ? '' : normalizeTxId(ev.linkedTxId);
+    const linkedByOtherEvents = new Set();
+    if (m) {
+      (m.linkedTxIds || new Set()).forEach((id) => {
+        const nid = normalizeTxId(id);
+        if (nid && nid !== currentLinkedId) linkedByOtherEvents.add(nid);
+      });
+    }
+    (budgetState.plannedEvents || []).forEach((otherEv) => {
+      if (Number(otherEv.id) === Number(ev.id)) return;
+      if (otherEv.unlinkedManual) return;
+      if (otherEv.monthKey !== ev.monthKey) return;
+      const oid = normalizeTxId(otherEv.linkedTxId);
+      if (oid && oid !== currentLinkedId) linkedByOtherEvents.add(oid);
+    });
+
     const availableTxs = m
       ? (m.monthLedger || []).filter((tx) => {
-          const txId = String(tx.id);
-          const currentLinkedId = ev.linkedTxId == null ? '' : String(ev.linkedTxId);
-          // 다른 일정에 이미 연결된 거래는 제외하고, 현재 편집 중인 일정의 연결만 유지한다.
-          return !m.linkedTxIds.has(txId) || txId === currentLinkedId;
+          const txId = normalizeTxId(tx.id);
+          if (!txId) return false;
+          if (txId === currentLinkedId) return true;
+          if (linkedByOtherEvents.has(txId)) return false;
+          if (ev.type && tx.type && ev.type !== tx.type) return false;
+          return true;
         })
       : [];
 
     statusEl.innerHTML = [
       `<option value="">미집행</option>`,
       ...availableTxs.map(
-        (tx) => `<option value="${budgetEscapeHtml(tx.id)}">완료 연결: ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})</option>`
+        (tx) => `<option value="${budgetEscapeHtml(normalizeTxId(tx.id))}">완료 연결: ${budgetEscapeHtml(tx.title)} (${budgetWon(tx.amount)})</option>`
       ),
     ].join('');
-    statusEl.value = ev.linkedTxId || '';
+    statusEl.value = currentLinkedId;
 
     modalEl.classList.add('open');
     modalEl.setAttribute('aria-hidden', 'false');
@@ -4713,7 +4735,7 @@
     const titleVal = String(document.getElementById('editPlannedTitle')?.value || '').trim();
     const rawAmt = parseRawNumber(document.getElementById('editPlannedAmount')?.value);
     const amtVal = Number(rawAmt) || 0;
-    const linkedVal = document.getElementById('editPlannedStatus')?.value || null;
+    const linkedVal = normalizeTxId(document.getElementById('editPlannedStatus')?.value) || null;
 
     if (!titleVal) {
       alert('항목 내용을 입력해 주세요.');
@@ -4892,7 +4914,7 @@
     document.querySelectorAll('[data-match-id]').forEach((sel) => {
       sel.addEventListener('change', (e) => {
         const id = Number(sel.dataset.matchId);
-        const val = e.target.value || null;
+        const val = normalizeTxId(e.target.value) || null;
         budgetState.plannedEvents = budgetState.plannedEvents.map((ev) =>
           Number(ev.id) === id
             ? { ...ev, linkedTxId: val, unlinkedManual: !val }
