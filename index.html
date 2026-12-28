@@ -2732,6 +2732,13 @@
   const APPS_SCRIPT_API_URL = `https://script.googleapis.com/v1/scripts/${APPS_SCRIPT_DEPLOYMENT_ID}:run`;
   const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
+  const DEFAULT_INCOME_CATEGORIES = [
+    '이월금', '재정지원금', '회비', '수련회 찬조', '기타 찬조', '기타 지원금', '캐시백', '통장이자'
+  ];
+  const DEFAULT_EXPENSE_CATEGORIES = [
+    '행사비', '선물비', '활동지원비', '물품구입비', '겨울수련회', '여름수련회', '임리더 LT'
+  ];
+
   let googleAccessToken = null;
   let googleTokenExpiresAt = 0;
   let googleTokenClient = null;
@@ -3890,6 +3897,11 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   const budgetPad = (n) => String(n).padStart(2, '0');
+
+  function normalizeTxId(id) {
+    if (id === null || id === undefined) return '';
+    return String(id).trim();
+  }
 
   function loadBudgetPlannedStorage() {
     try {
